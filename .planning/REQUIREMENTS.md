@@ -54,15 +54,15 @@ Requirements for the school-style HTML presentation skill.
 
 ### School Presentation Skill
 
-- [ ] **SP-01**: A user can invoke the `school-presentation` skill when they need a school-official-style presentation generated from source materials, outlines, or loose notes.
-- [ ] **SP-02**: The skill includes school identity references extracted from the provided PPTX/POTX materials, including logo, slogan, blue-green palette, and reusable decorative marks.
-- [ ] **SP-03**: The skill can produce a persistent Markdown intermediate whose body is organized as logical slides with fixed layout intents, speaker notes, and reviewable content warnings.
-- [ ] **SP-04**: Markdown logical slides can include formulas, tables, charts, images, videos, and text blocks without bypassing the Markdown source of truth.
-- [ ] **SP-05**: The renderer can map Markdown logical slides onto a small fixed layout library and preserve school visual identity without requiring the original PPT layout to be cloned.
-- [ ] **SP-06**: The renderer preserves image aspect ratios by default and uses contain-style placement instead of cropping user images.
-- [ ] **SP-07**: The renderer detects excessive content and automatically splits one Markdown logical slide into multiple physical HTML pages without requiring the Markdown author to manually move content between pages.
-- [ ] **SP-08**: The renderer packages CSS, JavaScript, formulas, charts, and school assets into an offline self-contained HTML presentation when media size permits, with documented behavior for large videos.
-- [ ] **SP-09**: The provided fixture generates a school-style HTML deck plus preview/verification artifacts that demonstrate formula, table, chart, image, video, and overflow handling without generic AI-looking visual patterns.
+- [x] **SP-01**: A user can invoke the `school-presentation` skill when they need a school-official-style presentation generated from source materials, outlines, or loose notes.
+- [x] **SP-02**: The skill includes school identity references extracted from the provided PPTX/POTX materials, including logo, slogan, blue-green palette, and reusable decorative marks.
+- [x] **SP-03**: The skill can produce a persistent Markdown intermediate whose body is organized as logical slides with fixed layout intents, speaker notes, and reviewable content warnings.
+- [x] **SP-04**: Markdown logical slides can include formulas, tables, charts, images, videos, and text blocks without bypassing the Markdown source of truth.
+- [x] **SP-05**: The renderer can map Markdown logical slides onto a small fixed layout library and preserve school visual identity without requiring the original PPT layout to be cloned.
+- [x] **SP-06**: The renderer preserves image aspect ratios by default and uses contain-style placement instead of cropping user images.
+- [x] **SP-07**: The renderer detects excessive content and automatically splits one Markdown logical slide into multiple physical HTML pages without requiring the Markdown author to manually move content between pages.
+- [x] **SP-08**: The renderer packages CSS, JavaScript, formulas, charts, and school assets into an offline self-contained HTML presentation when media size permits, with documented behavior for large videos.
+- [x] **SP-09**: The provided fixture generates a school-style HTML deck plus preview/verification artifacts that demonstrate formula, table, chart, image, video, and overflow handling without generic AI-looking visual patterns.
 
 ## Deferred Requirements
 
@@ -111,15 +111,15 @@ Which phases cover which requirements. Updated during roadmap creation.
 | JH-03 | Phase 7 | Complete |
 | JH-04 | Phase 7 | Complete |
 | JH-05 | Phase 7 | Complete |
-| SP-01 | Phase 8 | Planned |
-| SP-02 | Phase 8 | Planned |
-| SP-03 | Phase 8 | Planned |
-| SP-04 | Phase 8 | Planned |
-| SP-05 | Phase 8 | Planned |
-| SP-06 | Phase 8 | Planned |
-| SP-07 | Phase 8 | Planned |
-| SP-08 | Phase 8 | Planned |
-| SP-09 | Phase 8 | Planned |
+| SP-01 | Phase 8 | Complete |
+| SP-02 | Phase 8 | Complete |
+| SP-03 | Phase 8 | Complete |
+| SP-04 | Phase 8 | Complete |
+| SP-05 | Phase 8 | Complete |
+| SP-06 | Phase 8 | Complete |
+| SP-07 | Phase 8 | Complete |
+| SP-08 | Phase 8 | Complete |
+| SP-09 | Phase 8 | Complete |
 
 **Coverage:**
 - v1.1 requirements: 2 total
@@ -131,4 +131,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 - Unmapped: 0
 
 ---
-*Requirements updated: 2026-05-31 after v1.5 school-presentation milestone start*
+*Requirements updated: 2026-06-01 after v1.5 school-presentation milestone completion*

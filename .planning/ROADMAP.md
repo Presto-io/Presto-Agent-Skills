@@ -1,7 +1,7 @@
 # Roadmap: Presto Agent Skills
 
 **Created:** 2026-05-30
-**Last updated:** 2026-05-31 after v1.5 school-presentation milestone start
+**Last updated:** 2026-06-01 after v1.5 school-presentation milestone completion
 **Granularity:** Coarse
 **Project Mode:** MVP
 
@@ -12,7 +12,7 @@
 - **Completed: v1.2 Gongwen Skill** - Phase 5, completed 2026-05-31. Requirements: `.planning/REQUIREMENTS.md`
 - **Completed: v1.3 Jiaoan Shicao Skill** - Phase 6, completed 2026-05-31. Requirements: `.planning/REQUIREMENTS.md`
 - **Completed: v1.4 Jiaoan Jihua Skill** - Phase 7, completed 2026-05-31. Requirements: `.planning/REQUIREMENTS.md`
-- **Active: v1.5 School Presentation Skill** - Phase 8, planning started 2026-05-31. Requirements: `.planning/REQUIREMENTS.md`
+- **Completed: v1.5 School Presentation Skill** - Phase 8, completed 2026-06-01. Requirements: `.planning/REQUIREMENTS.md`
 
 ## Phases
 
@@ -104,9 +104,9 @@
 
 ## Current Position
 
-v1.0 is complete. v1.1 contains the Markdown normalization contract from Phase 4. v1.2 adds the first concrete `gongwen` skill in Phase 5. v1.3 adds `jiaoan-shicao` as the second concrete skill in Phase 6. v1.4 adds `jiaoan-jihua` as the next concrete skill in Phase 7. v1.5 starts `school-presentation` as the next concrete skill in Phase 8.
+v1.0 is complete. v1.1 contains the Markdown normalization contract from Phase 4. v1.2 adds the first concrete `gongwen` skill in Phase 5. v1.3 adds `jiaoan-shicao` as the second concrete skill in Phase 6. v1.4 adds `jiaoan-jihua` as the next concrete skill in Phase 7. v1.5 adds `school-presentation` as the next concrete skill in Phase 8.
 
-Phase 8 is planned but not started. Start with `/gsd:plan-phase 8` after reviewing the v1.5 requirements and research notes.
+Phase 8 is complete. The generated school-presentation HTML deck passed automated verification and human visual UAT.
 
 ## Progress
 
@@ -119,7 +119,7 @@ Phase 8 is planned but not started. Start with `/gsd:plan-phase 8` after reviewi
 | 5. Gongwen Skill | v1.2 | 1/1 | Complete | 2026-05-31 |
 | 6. Jiaoan Shicao Skill | v1.3 | 1/1 | Complete | 2026-05-31 |
 | 7. Jiaoan Jihua Skill | v1.4 | 1/1 | Complete | 2026-05-31 |
-| 8. School Presentation Skill | v1.5 | 0/1 | Planned | — |
+| 8. School Presentation Skill | v1.5 | 1/1 | Complete | 2026-06-01 |
 
 ## Requirement Coverage
 
@@ -133,9 +133,9 @@ v1.3 tracks 5 jiaoan-shicao skill requirements: JS-01 through JS-05. All are map
 
 v1.4 tracks 5 jiaoan-jihua skill requirements: JH-01 through JH-05. All are mapped to Phase 7 and are complete.
 
-v1.5 tracks 9 school-presentation requirements: SP-01 through SP-09. All are mapped to Phase 8 and are planned.
+v1.5 tracks 9 school-presentation requirements: SP-01 through SP-09. All are mapped to Phase 8 and are complete.
 
 EX-01 and EX-02 were explicitly deferred as optional future example guidance, not v1 delivery requirements. See `.planning/milestones/v1.0-REQUIREMENTS.md` for the archived requirement record.
 
 ---
-*Roadmap updated: 2026-05-31 after v1.5 school-presentation milestone start*
+*Roadmap updated: 2026-06-01 after v1.5 school-presentation milestone completion*
