@@ -22,6 +22,8 @@
 
 职业认定技能分别位于 `skills/vocational-practical-exam/`、`skills/vocational-theory-exam/` 和 `skills/vocational-exam-package/`。实操与理论可单独安装；试卷包需同时发现两项依赖，其职责为工作流复用而非 sibling Python import。各目录的 `references/delivery.md` 定义候选交付流程；它们尚不属于既有六技能自动发布回归覆盖。
 
+`skills/course-handout/` 提供任意理论课程讲义的单技能工作流：`templates/handout-template.md` 是可复制的讲义骨架，`references/` 保存四类章节骨架、格式与标点规则、配图工作流和逐页自检清单；渲染与交付事务不在本技能内实现，显式依赖 `gongwen` 的公开命令，故不进入独立 clean-delivery 覆盖集合。
+
 | Path | Purpose |
 |------|---------|
 | `skills/<skill-name>/SKILL.md` | canonical 技能源文件 |

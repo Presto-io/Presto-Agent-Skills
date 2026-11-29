@@ -18,6 +18,7 @@ Current skills:
 - `end-of-term-teaching-materials`: 期末教学提交材料和表格的 Markdown intermediate 到固定模板 Typst/PDF、deterministic table artifacts、calculated score evidence 和 workbook 的工作流。
 - `graduate-resume`: `0.5.0` 毕业生简历工作流（Typst `0.15.1`）；真实资料校验后，离线生成通用或定向的三主题 Markdown/Typst/PDF，包含 44 款模板目录（基础 3 款、风格合集 33 款、参考复刻 8 款）与 41 款单页选样入口，支持实际排版测量、强制双栏主题、网格信息栏、图标与岗位词组强调，以及预检、确认发布和完整三件套历史。Phase 49 完整验收、六 runtime 安装与人工 UAT 仍需独立证据；真实学生资料及成品严禁进入仓库。
 - `gongwen`: 类公文 Markdown intermediate 到 Presto gongwen Typst/PDF 的工作流。
+- `course-handout`: 任意理论课程若干课时的讲义；先按四类骨架归一化知识要点 Markdown（正文只讲知识、教学组织单列文末），配图按一图一知识点并控制打印尺寸，再复用 `gongwen` 渲染 Typst/PDF；自带逐页自检清单与讲义模板，不复制 renderer。
 - `school-pptx`: 学校统一模板与原生可编辑 PPTX；固定页族样式，正文按内容设计，完成结构、模板资产及渲染复核。
 - `teaching-design-package`: 教学设计整包 Markdown intermediate 到授课进度计划表/教学设计方案/可选期末材料拆分 Typst/PDF status 的编排工作流；旧授课计划和实操教案版式已迁入 package-owned renderer，正常运行不依赖 sibling skill folders。
 - `tiaokedan`: `调课单`/`调课说明` Markdown intermediate 到 skill-local Typst/PDF 的单表单工作流；Markdown 可省略标题、收文对象、表格序号列和表格后落款行，renderer 自动补默认值、序号和宋体加粗标题，教师确认 `tiaokedan.md` 后再运行 final render gate。
@@ -57,6 +58,7 @@ Artifact contract discovery:
 | `gongwen` | `templates/gongwen-full.md` | `references/format-and-rendering.md` |
 | `school-pptx` | `SchoolDeck` 使用当前五页学校模板制作原生可编辑PPTX | `SKILL.md`, `references/school-visual.md`, `references/native-authoring.md`, `references/review-and-edit.md`, `scripts/school_native.py`, `scripts/school_pptx.py`, `assets/school-template.pptx` |
 | `teaching-design-package` | `templates/teaching-design-package-full.md` | `SKILL.md`, `references/format-and-orchestration.md`, `scripts/teaching-design-package.sh` |
+| `course-handout` | `templates/handout-template.md` | `references/content-skeleton.md`, `references/format-rules.md`, `references/image-workflow.md`, `references/checklist.md`；渲染与交付事务由 `gongwen` 提供 |
 | `tiaokedan` | `templates/tiaokedan.md` | `SKILL.md`, `references/markdown-contract.md`, `references/pdf-workflow.md`, `scripts/tiaokedan.sh` |
 
 Before adding a new skill, copy `templates/skill/SKILL.md` and fill the runtime adapter table for all required runtimes, including DeepSeek Harness（DSH）.
