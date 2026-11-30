@@ -117,6 +117,7 @@ scripts/teaching-design-package.sh manifest \
 | OpenClaw | 仅声明 installation-time verified：安装时验证 whole-folder discovery、support-file 可读、脚本可执行、Bash/Node/Typst/PDF merge 可用、sandbox/allowlist 以及 delivery root/`.work` 写权限；验证失败时只使用显式脚本 fallback。 |
 | Hermes Agent | 仅声明 installation-time verified：核对实际 local/global skill path、whole-folder support discovery、execute/read/write 权限、Bash/Node/Typst/PDF merge 和 delivery root/`.work` allowlist；自动发现不确定时显式调用脚本。 |
 | DeepSeek Harness | 整目录置于 `.dsh/skills`、`.agents/skills` 或 `customSkillDirs` 直属层；`skill` 按精确名称加载，资源相对技能根读取。失败时显式读本文件/调用公开脚本；核验实际依赖、工具插件、输入/支持读、授权交付根/owned `.work`/独立核查目录写权限及 sandbox。源码核对不等于实机验收。 |
+| HarmonyOS（DSHM） | 整目录置于 DSH 技能根，按精确名称加载；Bash、Node 26、Python 3.12、Typst 0.15.1 与 `pdfunite` 已在本机验证。已移除对 BusyBox 不支持的 `unzip -Z1` 的依赖，改为 Node 内 ZIP 解析；`qpdf` 缺失时走已有 fallback。交付根写工作区，回退沙箱时用 `publish`。 |
 
 ## Outputs
 

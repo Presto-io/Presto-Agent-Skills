@@ -29,6 +29,10 @@ GitHub 不可达或本机副本读取失败时保留修改并停止；发布后�
 
 完成后报告提交 SHA、本机设备及安装结果；逐文件哈希一致才报告本机同步成功，不推断其他设备状态。运行时发现可按新进程加载技能核验；已有会话是否缓存由运行时决定。
 
-## Runtime adapter notes
+## Runtime Adapter Notes
 
 Codex、Claude Code、Gemini CLI、OpenCode、OpenClaw、Hermes Agent、DSH 均使用相同 Python CLI 和私有配置。安装根由配置显式登记，不能因品牌名猜路径。仅为正在使用的运行时登记安装根；维护仓 skills 也登记，以便捕获其修改。Hermes 的公共及角色目录在 NAS 本机登记，保留其路径适配；只读容器通过同宿主安装服务完成同步，服务不依赖用户电脑、不开放任意命令。每台实际同步设备需要 Python 3.9+、Git 和独立 GitHub 仓库读写凭据；普通运行时可只访问本地服务，不接触其凭据。
+
+### HarmonyOS（DSHM）
+
+整目录置于 DSH 技能根，按精确名称加载；本机 Python 3.12 可运行 `scripts/skill_sync.py --help`。但当前 HarmonyOS PC 的 Git 2.47.3 在 `clone`/`fetch`/`push`/`ls-remote` 等需要子进程的操作上触发 `run-command.c:525` 并 `SIGABRT`；`git commit` 仅在 `-c maintenance.auto=false` 时可用，不能据此恢复同步。因而本机不得宣称已完成 GitHub 同步或安装回读，必须报告平台阻塞及其证据。换用可正常执行 Git 子进程的 HarmonyOS 运行时后重新做安装期核验。

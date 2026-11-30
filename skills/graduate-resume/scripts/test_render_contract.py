@@ -481,7 +481,10 @@ class TypstConsumerContractTests(unittest.TestCase):
                 emit_typst(poisoned, final)
 
     def test_structured_display_fields_reach_real_typst_and_pdf(self) -> None:
-        import fitz
+        try:
+            import fitz
+        except ImportError:
+            self.skipTest("PyMuPDF(fitz) unavailable")
 
         from graduate_resume_final_markdown import emit_final_markdown, load_final_resume
         from graduate_resume_layout import build_frozen_resume_plan, project_containers, resolve_theme
