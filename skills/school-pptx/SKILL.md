@@ -49,4 +49,17 @@ python <skill-root>/scripts/school_pptx.py preview <deck.pptx> --out-dir <empty-
 
 优先用`scripts/school-pptx.sh`调用同一工具：解释器依次取`SCHOOL_PPTX_PYTHON`、已激活虚拟环境、安装时配置的`${XDG_CACHE_HOME:-$HOME/.cache}/presto/school-pptx/runtime/bin/python`，最后才取系统`python3`。依赖Python、python-pptx、Pillow、lxml；预览另需LibreOffice及PyMuPDF或Poppler。先在同一解释器核验依赖，缺项时报告具体缺项和解释器，不在渲染时安装软件。模板、媒体和字体均从已有本地资源读取。
 
-安装时整目录发布。Hermes应核实当前profile实际发现的技能根，在宿主更新源仓库与活动安装，不在聊天运行时修改只读共享技能。项目产物和验证证据放在项目目录，不写入技能安装目录。
+## Runtime Adapter Notes
+
+| Runtime | 发现、依赖与权限 |
+|---------|------------------|
+| Codex | 整目录发现；失败时显式读取本文件并调用 `scripts/school-pptx.sh`。允许 Python、python-pptx、Pillow、lxml 与预览命令，遵守 sandbox 和项目目录写入边界。 |
+| Claude Code | 完整技能目录安装到可发现路径；核验 Python/预览依赖与支持文件读取，显式入口为 fallback。 |
+| Gemini CLI | 通过项目上下文指向整目录；核验 Python/预览依赖与授权项目目录写入。 |
+| OpenCode | 使用当前版本验证过的 native skill path；保留整目录，失败时显式调用公开入口。 |
+| OpenClaw | 安装时验证 exact skill root、整目录发现、Python/预览依赖、sandbox/allowlist 和项目目录写入；未实测不宣称自动发现。 |
+| Hermes Agent | 安装时核实当前 profile 实际发现的技能根，在宿主同步源仓库与活动安装；核验 Python/预览依赖和写入权限，不在聊天运行时修改只读共享技能。 |
+| DeepSeek Harness | 整目录置于 `.dsh/skills`、`.agents/skills` 或 `customSkillDirs` 直属层；按精确名称用 `skill` 加载，资源相对技能根读取。失败时显式读取入口；核验 Python/预览依赖、输入读与项目目录写权限。 |
+| HarmonyOS（DSHM） | 整目录置于 DSH 技能根，按精确名称加载。本机 HarmonyOS PC 已用 toolchain Python 3.12、python-pptx 1.0.2、Pillow、lxml 验证 `doctor`、`inspect`、`check`、`preview`；`soffice` 与 `pdftoppm` 是 DSHM shim，自动预览可用但不能替代 PowerPoint/WPS 人工验收。项目产物写用户可见工作区，回退沙箱时用 `publish`。 |
+
+安装时整目录发布。项目产物和验证证据放在项目目录，不写入技能安装目录。

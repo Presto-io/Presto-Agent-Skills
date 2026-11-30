@@ -26,18 +26,29 @@ def command(args: list[str]) -> bytes:
 
 def validate_pdf(path, data, page_counts=(1,)):
     import re
-    import xml.etree.ElementTree as ET
-    root = ET.fromstring(command(['pdftotext', '-bbox', str(path), '-']))
-    pages = root.findall('.//{*}page')
-    if len(pages) not in page_counts or any(abs(float(p.get('width')) - 595.28) > 1 or abs(float(p.get('height')) - 841.89) > 1 for p in pages):
-        raise ValueError('STYLE_PAGE_INVALID')
-    words = root.findall('.//{*}word')
-    margin = 12 * 72 / 25.4
-    if any(float(word.get('xMin')) < margin or float(word.get('yMin')) < margin or float(word.get('xMax')) > 595.28-margin or float(word.get('yMax')) > 841.89-margin for word in words):
-        raise ValueError('STYLE_BOUNDARY_INVALID')
     import unicodedata
+    from graduate_resume_pdf_reader import (
+        get_page_font_details, get_page_line_boxes, get_page_texts, open_pdf,
+    )
+    with open_pdf(path) as document:
+        if len(document) not in page_counts:
+            raise ValueError('STYLE_PAGE_INVALID')
+        for page in document:
+            if abs(page.rect.width - 595.28) > 1 or abs(page.rect.height - 841.89) > 1:
+                raise ValueError('STYLE_PAGE_INVALID')
+        margin = 12 * 72 / 25.4
+        for index in range(len(document)):
+            for box in get_page_line_boxes(document, index):
+                if box[0] < margin or box[1] < margin or box[2] > 595.28 - margin or box[3] > 841.89 - margin:
+                    raise ValueError('STYLE_BOUNDARY_INVALID')
+        actual = ''.join(get_page_texts(document))
+        fonts = [item for index in range(len(document)) for item in get_page_font_details(document, index)]
+    if not fonts or any(embedded is False for _, embedded in fonts):
+        raise ValueError('STYLE_FONT_INVALID')
+
     def normalize(value):
         return ''.join(c for c in value if not c.isspace() and unicodedata.category(c)[0] not in 'PZ')
+
     def strings(value):
         if isinstance(value, str):
             yield value
@@ -48,20 +59,18 @@ def validate_pdf(path, data, page_counts=(1,)):
             for key, item in value.items():
                 if key not in {'id', 'status'}:
                     yield from strings(item)
-    actual = normalize(command(['pdftotext', '-raw', str(path), '-']).decode())
+
+    actual_normalized = normalize(actual)
     expected = [*strings(data['profile'])]
     for section in data['sections']:
         expected.extend(strings(section['value']))
-    missing = [value for value in expected if normalize(value) not in actual]
+    missing = [value for value in expected if normalize(value) not in actual_normalized]
     if missing:
         raise ValueError('STYLE_CONTENT_MISSING: ' + ', '.join(missing))
     for key in ('phone', 'email'):
         value = data['profile'].get('contact', {}).get(key)
-        if value and actual.count(normalize(value)) != 1:
+        if value and actual_normalized.count(normalize(value)) != 1:
             raise ValueError('STYLE_CONTACT_DUPLICATED')
-    fonts_report = command(['pdffonts', str(path)]).decode().splitlines()[2:]
-    if not fonts_report or any(not re.search(r'\byes\s+yes\s+yes\s+\d+\s+\d+\s*$', row) for row in fonts_report):
-        raise ValueError('STYLE_FONT_INVALID')
 
 
 def render(input_path: Path, style: str, output: Path, *, typst: str = 'typst',

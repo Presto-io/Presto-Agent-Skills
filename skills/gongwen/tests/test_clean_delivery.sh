@@ -64,7 +64,12 @@ run_render() {
 
 run_render_with_typst_bin() {
   local root="$1" input="$2"
-  TYPST_BIN="$BIN_DIR/typst" PATH="/usr/bin:/bin" "$RENDERER" \
+  # Keep the intent (PDF compiles with TYPST_BIN even when typst is absent from
+  # PATH) while still letting `#!/usr/bin/env bash` resolve on hosts such as
+  # HarmonyOS, where the bash shim is not under /usr/bin or /bin.
+  local bash_dir
+  bash_dir="$(dirname "$(command -v bash)")"
+  TYPST_BIN="$BIN_DIR/typst" PATH="$bash_dir:/usr/bin:/bin" "$RENDERER" \
     render --input "$input" --typ "$root/notice.typ" --pdf "$root/notice.pdf"
 }
 
@@ -103,9 +108,9 @@ run_render "$root" "$input_v1" no_pdf >/dev/null
 [[ ! -e "$root/notice.pdf" && ! -e "$root/history" ]] || fail 'pair first publish polluted root'
 assert_clean_work "$root"
 
-before_inode="$(stat -f '%i:%m' "$root/notice.typ" 2>/dev/null || stat -c '%i:%Y' "$root/notice.typ")"
+before_inode="$(stat -c '%i:%Y' "$root/notice.typ" 2>/dev/null || stat -f '%i:%m' "$root/notice.typ")"
 run_render "$root" "$input_v1" no_pdf >/dev/null
-after_inode="$(stat -f '%i:%m' "$root/notice.typ" 2>/dev/null || stat -c '%i:%Y' "$root/notice.typ")"
+after_inode="$(stat -c '%i:%Y' "$root/notice.typ" 2>/dev/null || stat -f '%i:%m' "$root/notice.typ")"
 [[ "$before_inode" == "$after_inode" && ! -e "$root/history" ]] || fail 'identical pair was not an exact no-op'
 
 run_render "$root" "$input_v1" pdf >/dev/null
@@ -225,9 +230,9 @@ printf 'outside-sentinel\n' > "$race_outside/sentinel"
 GONGWEN_DELIVERY_READY_FILE="$race_ready" GONGWEN_DELIVERY_PAUSE_SECONDS=1 \
   run_render "$race_root" "$input_v1" no_pdf >"$TMP_DIR/race.out" 2>&1 &
 race_pid=$!
-for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+for _ in $(seq 1 100); do
   [[ -f "$race_ready" ]] && break
-  sleep 0.05
+  sleep 0.1
 done
 [[ -f "$race_ready" ]] || fail 'root race did not reach candidate validation window'
 mv "$race_root" "$race_original"

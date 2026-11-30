@@ -16,8 +16,9 @@ Current skills:
 职业认定技能安装须携带二进制母版：实操技能内两份用户原始 DOCX，理论技能内考生卷和答案两份派生 DOCX。试卷包复用依赖中的模板，不保留分叉副本；理论派生模板尚待用户人工版式审阅。
 
 - `end-of-term-teaching-materials`: 期末教学提交材料和表格的 Markdown intermediate 到固定模板 Typst/PDF、deterministic table artifacts、calculated score evidence 和 workbook 的工作流。
-- `graduate-resume`: `0.5.0` 毕业生简历工作流（Typst `0.15.1`）；真实资料校验后，离线生成通用或定向的三主题 Markdown/Typst/PDF，包含 44 款模板目录（基础 3 款、风格合集 33 款、参考复刻 8 款）与 41 款单页选样入口，支持实际排版测量、强制双栏主题、网格信息栏、图标与岗位词组强调，以及预检、确认发布和完整三件套历史。Phase 49 完整验收、六 runtime 安装与人工 UAT 仍需独立证据；真实学生资料及成品严禁进入仓库。
+- `graduate-resume`: `0.6.2` 毕业生简历工作流（Typst `0.15.1`）；真实资料校验后，离线生成通用或定向的三主题 Markdown/Typst/PDF，并可将基础三主题与视觉 41 款合并为默认目标 44 款的单个超长 PDF（理想每款 1 页）。三主题 `render`/`batch` 只是该合集的子步骤，不自动生成 44 款；通过 `graduate_resume_style_collection.py` 逐款门禁、合订和报告，少于 44 款必须明确报告，不得用低质/虚构内容或 ZIP 悄悄补数。包含 44 款模板目录（基础 3 款、风格合集 33 款、参考复刻 8 款）与 41 款单页选样入口，支持实际排版测量、强制双栏主题、网格信息栏、图标与岗位词组强调，以及预检、确认发布和完整三件套历史。Phase 49 完整验收、六 runtime 安装与人工 UAT 仍需独立证据；真实学生资料及成品严禁进入仓库。
 - `gongwen`: 类公文 Markdown intermediate 到 Presto gongwen Typst/PDF 的工作流。
+- `course-handout`: 任意理论课程若干课时的讲义；先按四类骨架归一化知识要点 Markdown（正文只讲知识、教学组织单列文末），配图按一图一知识点并控制打印尺寸，再复用 `gongwen` 渲染 Typst/PDF；自带逐页自检清单与讲义模板，不复制 renderer。
 - `school-pptx`: 学校统一模板与原生可编辑 PPTX；固定页族样式，正文按内容设计，完成结构、模板资产及渲染复核。
 - `teaching-design-package`: 教学设计整包 Markdown intermediate 到授课进度计划表/教学设计方案/可选期末材料拆分 Typst/PDF status 的编排工作流；旧授课计划和实操教案版式已迁入 package-owned renderer，正常运行不依赖 sibling skill folders。
 - `tiaokedan`: `调课单`/`调课说明` Markdown intermediate 到 skill-local Typst/PDF 的单表单工作流；Markdown 可省略标题、收文对象、表格序号列和表格后落款行，renderer 自动补默认值、序号和宋体加粗标题，教师确认 `tiaokedan.md` 后再运行 final render gate。
@@ -57,8 +58,11 @@ Artifact contract discovery:
 | `gongwen` | `templates/gongwen-full.md` | `references/format-and-rendering.md` |
 | `school-pptx` | `SchoolDeck` 使用当前五页学校模板制作原生可编辑PPTX | `SKILL.md`, `references/school-visual.md`, `references/native-authoring.md`, `references/review-and-edit.md`, `scripts/school_native.py`, `scripts/school_pptx.py`, `assets/school-template.pptx` |
 | `teaching-design-package` | `templates/teaching-design-package-full.md` | `SKILL.md`, `references/format-and-orchestration.md`, `scripts/teaching-design-package.sh` |
+| `course-handout` | `templates/handout-template.md` | `references/content-skeleton.md`, `references/format-rules.md`, `references/image-workflow.md`, `references/checklist.md`；渲染与交付事务由 `gongwen` 提供 |
 | `tiaokedan` | `templates/tiaokedan.md` | `SKILL.md`, `references/markdown-contract.md`, `references/pdf-workflow.md`, `scripts/tiaokedan.sh` |
 
 Before adding a new skill, copy `templates/skill/SKILL.md` and fill the runtime adapter table for all required runtimes, including DeepSeek Harness（DSH）.
+
+HarmonyOS 使用 DSH 的直接技能根，但设备侧还有独立约束：工作区可能回退到沙箱并在交付时用 `publish`，终端 `python3` 与 DSH `python` 工具是两套环境，Typst/Office/PDF 工具可能是 shim，Git 子进程可能不可用。每个技能的 HarmonyOS 行只声明本机实际核验过的能力；完整事实与逐技能状态见 [docs/harmonyos-adaptation.md](../docs/harmonyos-adaptation.md)。
 
 Every skill that writes files must also follow `docs/clean-delivery-directory-contract.md`: keep only the current Markdown and current final deliverables at the delivery root, archive previous successful output sets together under `history/`, and clean temporary verification from `.work/`.

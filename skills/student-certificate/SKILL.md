@@ -17,3 +17,7 @@ description: 根据已确认的学生信息和学校业务事实，以一份 Mar
 在 Codex、Claude Code、Gemini CLI、OpenCode、OpenClaw、Hermes Agent 和 DeepSeek Harness 中都应安装完整技能目录。用运行环境许可的终端执行脚本。OpenClaw、Hermes Agent 和 DeepSeek Harness 应先确认技能发现目录已登记，并在允许写入的任务目录中准备 Markdown。技能目录仅需读取。渲染机须具备所需 Python 依赖、Typst、STFangsong 和 Songti SC 字体。
 
 脚本只读取指定源文件及技能内的版式，并写入相邻的两个同名成品。学生源稿及成品留在任务目录。用虚构数据验证脚本时，检查 PDF 页数及两个成品中的姓名、学号、结语和落款。
+
+### HarmonyOS（DSHM）
+
+整目录置于 DSH 技能根，按精确名称加载。本机 HarmonyOS PC 已用 toolchain Python 3.12、python-docx、Typst 0.15.1、`STFangsong` 与 `Songti SC` 验证虚构样例的 DOCX/PDF 生成。源稿和同名成品写在任务目录；任务目录回退到沙箱时用 `publish` 发布成品。真实学生信息只用于本次授权任务，不提交到仓库。

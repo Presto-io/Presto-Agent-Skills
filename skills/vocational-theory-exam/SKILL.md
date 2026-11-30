@@ -44,5 +44,6 @@ metadata:
 | OpenClaw | 安装时验证实际 skill path、整目录发现、依赖与 execute/read/write、sandbox/allowlist；未验证自动发现时显式入口。 |
 | Hermes Agent | 安装时验证 local/global 路径、整目录支持文件、Python/渲染器与读写/执行权限；显式入口 fallback 不扩大授权范围。 |
 | DeepSeek Harness | 整目录置于 `.dsh/skills`、`.agents/skills` 或 `customSkillDirs` 直属层；`skill` 按精确名称加载，资源相对技能根读取。失败时显式读本文件/调用公开脚本；核验实际依赖、工具插件、输入/支持读、授权交付根/owned `.work`/独立核查目录写权限及 sandbox。源码核对不等于实机验收。 |
+| HarmonyOS（DSHM） | 整目录置于 DSH 技能根，按精确名称加载；python-docx/lxml 可用，`soffice` 是转换 shim。理论卷/答案生成与逐页视觉验收未端到端验证；交付根写工作区，回退沙箱时用 `publish`。 |
 
 验证证据只存本次 `.work` 或显式 verification workdir，不进入公开根目录。
