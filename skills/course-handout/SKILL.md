@@ -65,6 +65,7 @@ metadata:
 | OpenClaw | whole-folder 支持、frontmatter、support-file discovery 与路径行为均须 installation-time verified；保留 `gongwen` 显式 fallback，并验证 Bash/Python、`typst`、sandbox/allowlist 与 delivery root/`.work` 权限。 |
 | Hermes Agent | whole-folder 项目/全局加载与权限模型须 installation-time verified；保留 `gongwen` 显式 fallback，验证 `typst` 可执行、字体可用与授权写路径；企业微信交付时由网关发送附件，失败如实报告。 |
 | DeepSeek Harness | 整目录置于 `.dsh/skills`、`.agents/skills` 或 `customSkillDirs` 直属层；`skill` 按精确名称加载，资源相对技能根读取。`gongwen` 须同层安装；失败时显式读本文件并直接调用 `gongwen/scripts/gongwen.sh`。核验实际依赖、工具插件、输入/支持读、授权交付根/owned `.work`/独立核查目录写权限及 sandbox。源码核对不等于实机验收。 |
+| HarmonyOS（DSHM） | 整目录连同 `gongwen` 置于 DSH 技能根，按精确名称分别加载；Bash、Python 3 + Pillow、Typst 0.15.1 已随 `gongwen` 验证。讲义三件套的端到端 fixture 尚未单独执行；交付根写工作区，回退沙箱时用 `publish`。 |
 
 ## Outputs
 

@@ -52,7 +52,11 @@ class StyleSelectionTests(unittest.TestCase):
                 self.assertEqual(report['styles'][1]['sha256'], hashlib.sha256(
                     (root / 'result/individual/good.pdf').read_bytes()).hexdigest())
                 rows[:] = rows[:1]
-                empty = collect(source, root / 'empty', canonical=[(source, root / 'plan.json')])
+                default = collect(source, root / 'default', canonical=[(source, root / 'plan.json')])
+                self.assertEqual(default['expected_count'], 44)
+                self.assertFalse(default['request_satisfied'])
+                self.assertIsNone(default['collection'])
+                empty = collect(source, root / 'empty', canonical=[(source, root / 'plan.json')], expected_count=None)
                 self.assertIsNone(empty['collection'])
                 self.assertEqual(empty['collection_pages'], 0)
                 self.assertTrue(empty['request_satisfied'])
@@ -75,6 +79,19 @@ class StyleSelectionTests(unittest.TestCase):
             self.assertEqual(result.exception.code, 2)
             self.assertEqual(collect.call_args.kwargs['expected_count'], 44)
             self.assertFalse(json.loads(output.getvalue())['request_satisfied'])
+
+    def test_collection_cli_defaults_to_44(self):
+        from contextlib import redirect_stdout
+        import io
+        from graduate_resume_style_collection import main
+        report = dict(accepted=3, excluded=41, expected_count=44, request_satisfied=False,
+                      individual_pdf_count=3, collection_pages=3)
+        with patch('sys.argv', ['collection', '--input', 'synthetic.md', '--output', 'new']), patch(
+                'graduate_resume_style_collection.collect', return_value=report) as collect, redirect_stdout(io.StringIO()):
+            with self.assertRaises(SystemExit) as result:
+                main()
+            self.assertEqual(result.exception.code, 2)
+            self.assertEqual(collect.call_args.kwargs['expected_count'], 44)
 
     def test_catalog_bounds_and_visible_character_count(self):
         catalog = json.loads((STYLE_ROOT / 'catalog.json').read_text())

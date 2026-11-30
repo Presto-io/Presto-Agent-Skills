@@ -13,7 +13,10 @@ import subprocess
 import sys
 import tempfile
 import unittest
-import fitz
+try:
+    import fitz
+except ImportError:  # PyMuPDF is not installable on HarmonyOS; skip physical PDF contracts.
+    raise unittest.SkipTest("PyMuPDF(fitz) unavailable; PDF physical contract tests skipped")
 from dataclasses import replace
 from pathlib import Path
 

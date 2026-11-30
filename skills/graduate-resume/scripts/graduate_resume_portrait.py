@@ -1,14 +1,43 @@
-"""Compose runtime-only reference portraits from caller-supplied photos."""
+"""Compose runtime-only reference portraits from caller-supplied photos.
+
+Image analysis is implemented with Pillow and the standard library only: the
+target devices cannot install NumPy wheels and have no compiler. Per-pixel
+work stays in Pillow's C layer (ImageChops, ImageStat, LUT ``point`` calls,
+filters); Python-level work is limited to the 5-pixel halftone grid, a
+perimeter scan, and Pillow's own flood fill.
+"""
 import math
 import random
+from statistics import median
 
-import numpy as np
-from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageOps, ImageStat
 
 
 SCALE = 8
 SIZE = (210 * SCALE, 297 * SCALE)
 RANDOM = random.Random(20261025)
+
+
+def _lut(predicate):
+    """Build a 256-entry lookup table for fast, C-level thresholding."""
+    return [255 if predicate(value) else 0 for value in range(256)]
+
+
+# Threshold lookups mirror the former NumPy boolean expressions.
+_ALPHA_TRANSPARENT = _lut(lambda value: value <= 16)
+_ALPHA_OPAQUE = _lut(lambda value: value >= 240)
+_LOW_PALE = _lut(lambda value: value > 170)
+_SPREAD_NEUTRAL = _lut(lambda value: value < 38)
+_DELTA_NEAR = _lut(lambda value: value < 66)
+_DOMINANT = _lut(lambda value: value > 25)
+_PARTIAL = _lut(lambda value: value < 255)
+_NONZERO = _lut(lambda value: value > 0)
+_PAPER_BORDER = _lut(lambda value: value > 45)
+# Squared channel distance scaled by 1/64, capped by the L-mode clip. The
+# backdrop test is sum(d_i**2) < 65**2, i.e. scaled sum < 66; any clipped value
+# (255) is far above the threshold, so clipping cannot change the verdict.
+_SQUARED_SCALED = [min(255, round(value * value / 64)) for value in range(256)]
+_DESPILL = [round(value * .85) for value in range(256)]
 
 
 def point(coordinates):
@@ -32,12 +61,26 @@ def bezier(points, count=120):
 
 
 def grain(color, strength=2.3):
-    base = np.array(Image.new("RGB", SIZE, color), dtype=np.float32)
-    random_source = np.random.default_rng(20261025)
-    fine = random_source.normal(0, strength, (SIZE[1], SIZE[0], 1))
-    coarse = Image.fromarray(random_source.integers(90, 166, (150, 110), dtype=np.uint8)).resize(SIZE, Image.Resampling.BICUBIC).filter(ImageFilter.GaussianBlur(4))
-    coarse = (np.asarray(coarse, dtype=np.float32)[..., None]-128) * .035
-    return Image.fromarray(np.uint8(np.clip(base + fine + coarse, 0, 255)))
+    """Deterministic full-page paper grain, generated small and upscaled."""
+    base = Image.new("RGB", SIZE, color)
+    rng = random.Random(20261025)
+    fine_size = (SIZE[0] // 2, SIZE[1] // 2)
+    sample_count = fine_size[0] * fine_size[1]
+    # Averaging two uniform byte fields gives smooth triangular noise; gain
+    # also compensates the variance lost when the field is upscaled.
+    first = Image.frombytes("L", fine_size, rng.randbytes(sample_count))
+    second = Image.frombytes("L", fine_size, rng.randbytes(sample_count))
+    averaged = Image.blend(first, second, .5)
+    gain = strength / 52.0 / .68
+    fine = averaged.point([max(0, min(255, round(128 + (value - 128) * gain))) for value in range(256)])
+    fine = fine.resize(SIZE, Image.Resampling.BILINEAR)
+    coarse_size = (110, 150)
+    coarse = Image.frombytes("L", coarse_size, rng.randbytes(coarse_size[0] * coarse_size[1]))
+    coarse = coarse.point([90 + round(value * 75 / 255) for value in range(256)])
+    coarse = coarse.resize(SIZE, Image.Resampling.BICUBIC).filter(ImageFilter.GaussianBlur(4))
+    coarse = coarse.point([max(0, min(255, round(128 + (value - 128) * .035))) for value in range(256)])
+    noise = ImageChops.add(fine, coarse, 1.0, -128)
+    return ImageChops.add(base, Image.merge("RGB", (noise, noise, noise)), 1.0, -128)
 
 
 def sketch(draw, coordinates, color="#292630", width=.55, repeats=2):
@@ -58,9 +101,14 @@ def brush(draw, horizontal, vertical, width, height, fill="#B7A1DD"):
         path(draw, [(horizontal + RANDOM.uniform(-1.2, .8), vertical+offset), (horizontal+width+RANDOM.uniform(-.8, 1.3), vertical+offset+RANDOM.uniform(-.3, .3))], fill, .3)
 
 
+def _fraction(mask):
+    """Return the share of a 0/255 L-mode mask that is set."""
+    return ImageStat.Stat(mask).mean[0] / 255.0
+
+
 def edge_connected(mask):
     """Select candidate pixels reachable from the image perimeter."""
-    candidate = Image.fromarray(np.uint8(mask) * 255).copy()
+    candidate = mask.copy()
     width, height = candidate.size
     for x in range(width):
         for y in (0, height - 1):
@@ -70,16 +118,51 @@ def edge_connected(mask):
         for x in (0, width - 1):
             if candidate.getpixel((x, y)) == 255:
                 ImageDraw.floodfill(candidate, (x, y), 128)
-    return np.asarray(candidate) == 128
+    # Flood-filled perimeter regions are 128; unreachable interior candidates
+    # stay 255 and must remain subject.
+    return candidate.point([255 if value == 128 else 0 for value in range(256)])
 
 
 def validate_cutout(image):
     """A PNG name or one transparent pixel does not prove background removal."""
-    alpha = np.asarray(image.getchannel("A"))
-    transparent = edge_connected(alpha <= 16)
-    if not .03 <= np.mean(transparent) <= .95 or np.mean(alpha >= 240) < .05:
+    alpha = image.getchannel("A")
+    transparent = edge_connected(alpha.point(_ALPHA_TRANSPARENT))
+    if not .03 <= _fraction(transparent) <= .95 or _fraction(alpha.point(_ALPHA_OPAQUE)) < .05:
         raise ValueError("PORTRAIT_CUTOUT_REQUIRED: no usable edge-connected transparency")
     return image
+
+
+def _border_median(image):
+    """Median RGB of the four image borders, as a float triple."""
+    width, height = image.size
+    pieces = (image.crop((0, 0, width, 1)), image.crop((0, height - 1, width, height)),
+              image.crop((0, 0, 1, height)), image.crop((width - 1, 0, width, height)))
+    border = [pixel for piece in pieces for pixel in piece.getdata()]
+    return tuple(median(values) for values in zip(*border))
+
+
+def _pale_candidate(image):
+    """Mask of pale neutral pixels: low > 170 and channel spread < 38."""
+    red, green, blue = image.split()
+    low = ImageChops.darker(ImageChops.darker(red, green), blue)
+    high = ImageChops.lighter(ImageChops.lighter(red, green), blue)
+    spread = ImageChops.subtract(high, low)
+    return ImageChops.darker(low.point(_LOW_PALE), spread.point(_SPREAD_NEUTRAL))
+
+
+def _color_key_candidate(image, backdrop, channel):
+    """Mask of pixels near the dominant blue/green backdrop colour."""
+    channels = image.split()
+    reference = Image.new("RGB", image.size, tuple(int(round(value)) for value in backdrop))
+    difference = ImageChops.difference(image, reference)
+    total = None
+    for part in difference.split():
+        squared = part.point(_SQUARED_SCALED)
+        total = squared if total is None else ImageChops.add(total, squared)
+    near = total.point(_DELTA_NEAR)
+    others = [channels[index] for index in range(3) if index != channel]
+    dominant = ImageChops.subtract(channels[channel], ImageChops.lighter(others[0], others[1]))
+    return ImageChops.darker(near, dominant.point(_DOMINANT))
 
 
 def prepare_portrait(source_path):
@@ -88,49 +171,48 @@ def prepare_portrait(source_path):
     source.thumbnail((1100, 1400), Image.Resampling.LANCZOS)
     if source.width < 32 or source.height < 32:
         raise ValueError("PORTRAIT_SOURCE_TOO_SMALL")
-    pixels = np.asarray(source.convert("RGB")).astype(np.float32)
-    alpha = np.asarray(source.getchannel("A"))
-    if alpha.min() < 250:
+    alpha = source.getchannel("A")
+    if alpha.getextrema()[0] < 250:
         image = validate_cutout(source)
     else:
-        low = pixels.min(axis=2)
-        spread = pixels.max(axis=2) - low
-        # Pale neutral background, or a sufficiently uniform blue/green backdrop.
-        candidate = (low > 170) & (spread < 38)
-        border = np.concatenate((pixels[0], pixels[-1], pixels[:, 0], pixels[:, -1]))
-        backdrop = np.median(border, axis=0)
-        channel = int(np.argmax(backdrop))
-        others = np.delete(backdrop, channel)
+        pixels = source.convert("RGB")
+        candidate = _pale_candidate(pixels)
+        backdrop = _border_median(pixels)
+        channel = max(range(3), key=lambda index: backdrop[index])
+        others = [backdrop[index] for index in range(3) if index != channel]
         chroma = backdrop[channel] - max(others)
+        # Pale neutral background, or a sufficiently uniform blue/green backdrop.
         color_key = channel in (1, 2) and chroma > 35 and backdrop[channel] > 100
         if color_key:
-            delta = np.linalg.norm(pixels - backdrop, axis=2)
-            other_max = np.max(np.delete(pixels, channel, axis=2), axis=2)
-            dominant = pixels[:, :, channel] - other_max > 25
-            candidate = (delta < 65) & dominant
+            candidate = _color_key_candidate(pixels, backdrop, channel)
         connected = edge_connected(candidate)
-        if not .03 <= np.mean(connected) <= .85:
+        if not .03 <= _fraction(connected) <= .85:
             raise ValueError("PORTRAIT_CUTOUT_REQUIRED: provide a verified transparent PNG or uniform backdrop")
-        mask = Image.fromarray(np.uint8(~connected) * 255).filter(ImageFilter.GaussianBlur(.45))
+        mask = ImageChops.invert(connected).filter(ImageFilter.GaussianBlur(.45))
         if color_key:
             # Despill only near the silhouette; retain interior clothing colors.
-            edge = (np.asarray(mask.filter(ImageFilter.MinFilter(5))) < 255) & (np.asarray(mask) > 0)
-            excess = np.maximum(0, pixels[:, :, channel] - np.max(np.delete(pixels, channel, axis=2), axis=2))
-            pixels[:, :, channel][edge] -= excess[edge] * .85
-        image = Image.fromarray(np.uint8(np.clip(pixels, 0, 255))).convert("RGBA")
+            channels = list(pixels.split())
+            other_max = ImageChops.lighter(channels[(channel + 1) % 3], channels[(channel + 2) % 3])
+            excess = ImageChops.subtract(channels[channel], other_max)
+            eroded = mask.filter(ImageFilter.MinFilter(5))
+            edge = ImageChops.darker(eroded.point(_PARTIAL), mask.point(_NONZERO))
+            reduction = ImageChops.multiply(excess.point(_DESPILL), edge)
+            channels[channel] = ImageChops.subtract(channels[channel], reduction)
+            pixels = Image.merge("RGB", channels)
+        image = pixels.convert("RGBA")
         image.putalpha(mask)
         validate_cutout(image)
     gray = ImageEnhance.Contrast(ImageOps.grayscale(source)).enhance(1.18)
     dot_canvas = Image.new("L", source.size, 248)
     dots = ImageDraw.Draw(dot_canvas)
-    values = np.asarray(gray)
+    values = gray.load()
     for y in range(0, source.height, 5):
         for x in range(0, source.width, 5):
-            radius = 3.5 * math.sqrt((255-float(values[y,x]))/255)
-            dots.ellipse((x-radius,y-radius,x+radius,y+radius), fill=19)
+            radius = 3.5 * math.sqrt((255-float(values[x, y]))/255)
+            dots.ellipse((x-radius, y-radius, x+radius, y+radius), fill=19)
     halftone = Image.blend(gray, dot_canvas, .32)
     screen = Image.merge("RGBA", (halftone, halftone, halftone, image.getchannel("A")))
-    border = image.getchannel("A").filter(ImageFilter.MaxFilter(33)).point(lambda v: 255 if v > 45 else 0)
+    border = image.getchannel("A").filter(ImageFilter.MaxFilter(33)).point(_PAPER_BORDER)
     paper = Image.new("RGBA", source.size, "#E9E8E1")
     paper.putalpha(border)
     paper.alpha_composite(screen)

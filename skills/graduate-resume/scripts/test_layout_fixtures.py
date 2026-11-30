@@ -53,9 +53,12 @@ def compile_controlled(plan, document, check=None) -> None:
         completed = subprocess.run([*common, str(png_template)], cwd=workdir, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
         if completed.returncode:
             raise AssertionError(completed.stderr)
-        info = subprocess.run(["pdfinfo", str(pdf_path)], text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
-        if info.returncode or not re.search(rf"^Pages:\s+{plan.page_count}$", info.stdout, re.MULTILINE) or "A4" not in info.stdout:
-            raise AssertionError("PDF 不是冻结的 A4 页数")
+        from graduate_resume_pdf_reader import open_pdf
+        with open_pdf(pdf_path) as pdf:
+            if len(pdf) != plan.page_count or any(
+                abs(page.rect.width - 595.28) > 1 or abs(page.rect.height - 841.89) > 1 for page in pdf
+            ):
+                raise AssertionError("PDF 不是冻结的 A4 页数")
         png_paths = sorted(workdir.glob("page-*.png"))
         verify_rendered_layout(plan, document.data, pdf_path, png_paths)
         if check is not None:
@@ -162,7 +165,10 @@ class LayoutFixtureTests(unittest.TestCase):
             compile_controlled(build_frozen_resume_plan(no_photo_document.data, THEME_SPECS[key], "no-photo", None, self.font_hash, "2"), no_photo_document)
 
     def test_sidebar_resume_fits_one_page_and_keeps_contacts_visible(self) -> None:
-        import fitz
+        try:
+            import fitz
+        except ImportError:
+            self.skipTest("PyMuPDF(fitz) unavailable")
 
         document = self.load("pressure-two-pages.md")
         document.data["candidate"]["contact"] = {"phone": "13812345678", "email": "student@example.com", "city": "陕西西安"}
@@ -271,9 +277,9 @@ class LayoutFixtureTests(unittest.TestCase):
                         with self.assertRaises(cli.CliError) as raised:
                             verify_rendered_layout(tampered, pressure.data, pdf_path, png_paths)
                         self.assertEqual(raised.exception.code, LAYOUT_PLAN_INVALID)
-                import fitz
-                with fitz.open(pdf_path) as pdf:
-                    rendered = _compact("".join(page.get_text() for page in pdf))
+                from graduate_resume_pdf_reader import get_page_texts, open_pdf
+                with open_pdf(pdf_path) as pdf:
+                    rendered = _compact("".join(get_page_texts(pdf)))
                 for container in plan.containers:
                     if container.section not in {"education", "skills", "certificates", "projects", "training", "experience"}:
                         continue

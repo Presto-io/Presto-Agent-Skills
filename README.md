@@ -13,10 +13,11 @@ Presto Agent Skills 是一个面向多类 AI agent 的技能仓库框架。它�
 - OpenClaw
 - Hermes Agent
 - DeepSeek Harness（DSH）
+- HarmonyOS PC（DSHM 设备端）
 
-其中 OpenClaw 和 Hermes Agent 是 v1 必须支持的目标。
+其中 OpenClaw 和 Hermes Agent 是 v1 必须支持的目标；HarmonyOS 适配当前只覆盖 PC/2in1 档实机验证，手机/平板档未验证。
 
-`graduate-resume` 技能当前为 `0.6.1`（Typst `0.15.1`）：支持毕业生真实资料校验、岗位定向、三主题 Markdown/Typst/PDF 生成和事务交付，包含 44 款模板目录（基础 3 款、风格合集 33 款、参考复刻 8 款）、41 款单页选样入口、逐模板推荐字数、一次弹性字号复检、合格样式筛选合订及 Typst 空隙测量、强制双栏主题、网格信息栏、本地图标及岗位词组强调。新增文案重写与批量修订核查、蓝绿纯底受限抠图及真实透明度验证，合集可通过 `--expected-count` 检查请求套数。离线 CLI 提供 `validate` / `target` / `plan` / `render` / `batch` / `verify`；Phase 49 完整验收及六 runtime 安装、人工 UAT 证据尚未齐备，不能据此宣称完整发布验收通过。
+`graduate-resume` 技能当前为 `0.6.2`（Typst `0.15.1`）：支持毕业生真实资料校验、岗位定向、三主题 Markdown/Typst/PDF 生成和事务交付；默认人类“简历包”目标是把基础 3 款与视觉 41 款合并为一个超长 44 款 PDF，理想情况下每款 1 页。三主题 `render`/`batch` 只是合集子步骤，不自动生成 44 款；视觉合集脚本逐款执行事实与版式门禁、合并通过页面并报告排除项，未达 44 款必须明确报告，不能用低质/虚构内容或隐式 ZIP 补数。用户显式要求其他数量或形式时优先执行。目录含 44 款模板、41 款单页选样入口、逐模板推荐字数、一次弹性字号复检、合格样式筛选合订及 Typst 空隙测量、强制双栏主题、网格信息栏、本地图标及岗位词组强调。离线 CLI 提供 `validate` / `target` / `plan` / `render` / `batch` / `verify`；Phase 49 完整验收及六 runtime 安装、人工 UAT 证据尚未齐备，不能据此宣称完整发布验收通过。
 
 **严禁提交任何真实学生的简历资料、照片、预览或成品。** 仓库只保留通用技能和完全虚构的测试夹具；真实资料及制作目录必须位于仓库外。提交前遵守[简历技能仓库发布规则](skills/graduate-resume/references/repository-publication.md)，审查暂存区内容，不只检查文件名。
 
@@ -50,6 +51,7 @@ cp -R skills/<skill-name> <runtime-skill-root>/<skill-name>
 | OpenClaw | 使用当前安装版本支持的 AgentSkills-compatible 目录，安装前审阅第三方脚本，并验证 frontmatter、allowlist、skill root 和 sandbox。 |
 | Hermes Agent | 使用当前版本支持的 `SKILL.md` skill folder；项目级或全局路径必须在安装环境中实测，不能靠猜测。 |
 | DeepSeek Harness（DSH） | 将完整技能目录置于 `.dsh/skills`、`.agents/skills` 或 filesystem provider 的 `customSkillDirs` 直属层；不递归发现 `skills/**/SKILL.md`，按精确名称通过 `skill` 加载。详见兼容性矩阵。 |
+| HarmonyOS PC（DSHM） | 沿用 DSH 的直接技能根；整目录安装后用 `skill` 按精确名称加载。工作区通常是 `Download/<包名>/`，回退沙箱时用 `publish` 交回成品；Python 生产脚本用终端 `python3`，不要用只有标准库的 `python` 工具。详见 [HarmonyOS 适配](docs/harmonyos-adaptation.md)。 |
 
 准确的 runtime 差异以目标技能的 `Runtime Adapter Notes` 和 `docs/compatibility-matrix.md` 为准。DSH 路径与加载行为已经对照官方源码核对，仍需目标安装环境实测；其他尚未跨版本验证的路径不写成固定事实。
 
@@ -64,6 +66,24 @@ python3 scripts/install-dsh-skills.py --skill professional-research-report --des
 ```
 
 可重复 `--skill`，或用 `--all` 选择全部技能。脚本不修改 DSH profile、不安装插件、不读取凭据；只读检查通过和目录复制成功均不代表 DSH 实际发现或依赖验收。安装后须在 DSH 中按精确名称加载，并执行目标技能的公开核验入口。DSH 的默认根、重名优先级和版本依据见 [兼容性矩阵](docs/compatibility-matrix.md#deepseek-harnessdsh)。
+
+### HarmonyOS（DSHM）适配
+
+在 HarmonyOS PC 上开发本仓库时，可按 [鸿蒙 Git 开发指南](docs/harmonyos-git-workflow.md) 使用原生 Git 做本地提交，使用独立 HTTPS 入口抓取及推送已审阅的主题分支。这与技能安装同步是两套流程。
+
+本仓库技能已在 HarmonyOS PC（2in1）上做过一轮实机核验，但不同技能状态不同，不能一概称为“已完全适配”：
+
+- 已完整跑通公开产出链：`gongwen`、`end-of-term-teaching-materials`、`tiaokedan`、`teaching-design-package`、`student-certificate`；`school-pptx` 的 `doctor`/`inspect`/`check`/`preview` 与 `graduate-resume` 的 `validate`/`plan`/`render` 也已验证。
+- 部分验证：`course-handout`、`professional-research-report`、`vocational-*` 的端到端生成未全部执行；`graduate-resume` 已用 pypdfium2/Pillow 回退跑通 PDF 物理门、视觉审计、头像和 8 款参考样式，其 `verify` 仍按契约报告发布前提与人工 UAT 证据缺失。
+- 平台受限：`presto-toolchain-and-upgrade` 依赖的 Git `clone`/`fetch`/`push` 在本机触发 `run-command.c:525` 并中止，不能宣称同步成功。
+- 手机/平板档未实机验证，不得套用 PC 档结论。
+
+写文件技能仍遵守干净交付契约；工作区回退到沙箱时，用 `publish` 把最终成品交回用户可见目录。完整事实、逐技能状态、依赖基线和核验命令见 [HarmonyOS 适配](docs/harmonyos-adaptation.md)。
+
+```bash
+python3 scripts/verify-harmonyos-adaptation.py
+python3 scripts/verify-harmonyos-adaptation.py --probe
+```
 
 ### 如何使用技能
 
@@ -93,6 +113,7 @@ python3 scripts/install-dsh-skills.py --skill professional-research-report --des
 - 不要擅自联网、安装依赖、上传文件、读取凭据或扩大 sandbox/allowlist；需要这些能力时，必须遵守目标技能的安全边界并取得用户授权。
 - 安装后至少验证：frontmatter 可解析、`description` 可正确触发、支持文件可读、公开脚本可执行、输出目录可写、失败运行不会污染已有成功交付。
 - OpenClaw 与 Hermes Agent 是必须考虑的 runtime，但 exact path、自动发现、脚本权限和 workdir 边界仍需 installation-time verification。
+- HarmonyOS 上不要假设 GNU 工具、完整 LibreOffice、可直接安装的 PyMuPDF/NumPy 或可用的 Git 子进程；先读 [HarmonyOS 适配](docs/harmonyos-adaptation.md)，按实际依赖报告能力缺口。
 - 真实 Microsoft PowerPoint、WPS、浏览器或打印结果要求人工 UAT 时，Agent 只能准备证据和检查清单，不能代替人类签署通过。
 
 ## 设计原则
@@ -115,6 +136,7 @@ python3 scripts/install-dsh-skills.py --skill professional-research-report --des
 ├── README.md
 ├── docs/
 │   ├── compatibility-matrix.md
+│   ├── harmonyos-adaptation.md
 │   ├── directory-spec.md
 │   ├── clean-delivery-directory-contract.md
 │   ├── agent-output-cleanup-prompt.md
@@ -202,7 +224,7 @@ python3 scripts/install-dsh-skills.py --skill professional-research-report --des
 - `professional-research-report`：新专业申报调研与设置可行性报告；围绕区域人才需求、供给短板和本校培养条件形成四章论证，详细教学进程归相应培养方案。核验官方与本校证据、继承原 Word 母版，简体中文大字图表的标题和备注放在图外，表格双向居中，正文不放数字引文标记。来源账本单独保存，内容复核、只读 DOCX 格式审计与全页视觉检查分别完成。
 
 - `end-of-term-teaching-materials`：用于整理期末教学提交材料和表格，先输出可复核 Markdown intermediate，再以固定四件套事务发布 Markdown、Typst、PDF 和 XLSX；model、manifest 与评分证据不属于 current。Artifact contract 见 `skills/end-of-term-teaching-materials/references/data-contract.md` 和 `skills/end-of-term-teaching-materials/references/workflow-and-artifacts.md`。
-- `graduate-resume`：整理毕业生简历的主题无关 canonical 资料，在真实事实校验后生成通用或定向的保守稳妥、现代简洁、个性设计三主题 Markdown/Typst/PDF，支持预检、确认发布、完整三件套历史与失败回滚。安装时保留整个技能目录，包括字体、图标及许可；排版回归与 Phase 49 完整验收分别报告，不能把样张成功当作六 runtime 和人工 UAT 全部通过。
+- `graduate-resume`：整理毕业生简历的主题无关 canonical 资料，在真实事实校验后生成通用或定向的保守稳妥、现代简洁、个性设计三主题，并按默认人类交付将基础三主题与视觉 41 款合并为一个目标 44 款的超长 PDF（理想每款 1 页）。`render`/`batch` 仅是三主题子步骤；视觉合集逐款通过门禁后合订，少于 44 款须明确报告，mock 诊断样张须警示且不得用于真实学生，不默认输出 ZIP。支持预检、确认发布、完整三件套历史与失败回滚。安装时保留整个技能目录，包括字体、图标及许可；排版回归与 Phase 49 完整验收分别报告，不能把样张成功当作六 runtime 和人工 UAT 全部通过。
 - `gongwen`：用于写作、归一化和验证类公文文体文档，最终交付目录为 `documents/YYYYMMDD 事项名称/`，只保留同级 `标题.md`、`标题.typ`、`标题.pdf`；署名和日期由 YAML frontmatter 自动落款。Artifact contract 见 `skills/gongwen/references/format-and-rendering.md`。
 - `course-handout`：用于把任意理论课程的若干课时编成可打印讲义；正文只讲知识、教学组织单列文末，按四类通用骨架组织内容并配图，最终复用 `gongwen` 渲染 Typst/PDF。入口见 `skills/course-handout/SKILL.md`，格式与配图规则见 `skills/course-handout/references/format-rules.md` 与 `skills/course-handout/references/image-workflow.md`。
 - `school-pptx`：使用学校统一模板制作原生可编辑 PowerPoint；[技能入口](skills/school-pptx/SKILL.md) 固定封面、目录、章节、页眉和尾页，正文按内容设计。提供结构、模板资产与全页渲染检查，分别报告自动检查、渲染检查和 PowerPoint/WPS 实机验证。

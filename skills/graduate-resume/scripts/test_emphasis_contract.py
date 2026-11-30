@@ -8,7 +8,10 @@ import subprocess
 import tempfile
 import unittest
 
-import fitz
+try:
+    import fitz
+except ImportError:  # PyMuPDF is not installable on HarmonyOS; skip physical PDF contracts.
+    raise unittest.SkipTest("PyMuPDF(fitz) unavailable; PDF physical contract tests skipped")
 
 from graduate_resume_emphasis import emphasis_spans, ordered_courses, relevant_terms
 from graduate_resume_layout import project_containers

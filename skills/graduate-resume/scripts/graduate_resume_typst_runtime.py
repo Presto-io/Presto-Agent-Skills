@@ -115,7 +115,7 @@ class TypstExecutable:
         *,
         cwd: Path | str | None = None,
         text: bool = False,
-        timeout: float = 60,
+        timeout: float = 300,
     ) -> subprocess.CompletedProcess:
         if self._closed or not isinstance(arguments, (tuple, list)) or any(not isinstance(item, str) for item in arguments):
             raise _runtime_error()
