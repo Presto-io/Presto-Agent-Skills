@@ -22,6 +22,7 @@
 - Markdown intermediate 模板和 artifact contract reference 可从 `SKILL.md` 或技能索引中找到。
 - 未在目标 runtime 上验证的行为必须明确标注为 installation-time check，不要声称完整支持。
 - 写文件技能还必须运行一次 authorized delivery root 测试：whole-folder 支持文件可读、public script 可显式执行、外部依赖可用、input/support 可读、delivery root/同根 `.work` 可写，unknown 与 symlink 会在 mutation 前失败。
+- HarmonyOS 设备还要确认：设备档位（PC/2in1 与手机/平板不可混用结论）、脚本实际使用内部或 toolchain Python、Typst/Office/PDF 工具是否为 shim、字体清单、`TMPDIR` 与工作区是否可写，以及交付根回退沙箱时能否用 `publish` 把成品交回用户可见目录。
 
 ## Matrix
 
@@ -34,6 +35,7 @@
 | OpenClaw | 仅声明 installation-time verified：逐项验证 exact skill root、frontmatter parser、whole-folder/support/script discovery；任一项不确定时只使用显式 public script fallback，不声明自动发现。 | 安装时审阅第三方脚本并验证 allowlist、sandbox sync、实际外部依赖、input/support read、delivery root/`.work` 与 verify workdir write。 | 安装测试必须证明 candidate/no-op/history/rollback、unknown/symlink fail closed；不得推测跨版本路径或多文件原子能力。 |
 | Hermes Agent | 仅声明 installation-time verified：核对 exact local/global path、project/global behavior、whole-folder/support/script discovery；自动发现不确定时显式调用 public script。 | 安装时验证 tool execute/read/write、实际依赖、support/input read、authorized delivery root/`.work` 与 verify workdir allowlist。 | 保留 canonical cleanup confirmation 与显式 fallback；不得声明未实测自动 discovery、wrapper 或硬原子支持。 |
 | DeepSeek Harness（DSH） | `.dsh/skills`、`.agents/skills` 或 `customSkillDirs` 的直属完整 bundle；按精确名称用 `skill` 加载，资源相对返回的技能根读取；失败时显式读 canonical 文件/调用公开脚本。 | 安装时核验 provider/tool 插件、实际命令/包/字体、输入与支持读取、授权交付根/owned `.work`/独立核查目录写权限及 sandbox；不修改 profile 或读取凭据。 | 适配说明与复制助手已提供，源码核对及复制验证不等于 DSH 实机验收，不扩大六技能自动发布覆盖。 |
+| HarmonyOS PC（DSHM） | 复用 DSH 的 `.dsh/skills`、`.agents/skills` 或 `customSkillDirs` 直属 bundle；whole-folder 安装后按精确名称加载，失败时显式读 canonical 文件或调用公开脚本。 | 本机 Bash、toolchain Python 3.12、Node、Typst 0.15.1、`soffice`/`pdftoppm` shim 与中文系统字体可用；`fitz`、NumPy、Matplotlib、`qpdf`、`jq` 缺失，Git 子进程会 `SIGABRT`。工作区按路径读写，回退沙箱时用 `publish`；不修改 DSH profile，不自动安装依赖。 | 保留 canonical clean-delivery；交付根写用户可见工作区或 sandbox 后 publish；自动检查不等于 PowerPoint/WPS/Word 人工验收。详见 [HarmonyOS 适配](harmonyos-adaptation.md)。 |
 
 ## Covered Skill Dependencies
 
@@ -49,7 +51,7 @@
 
 六者都遵守 [clean-delivery contract](clean-delivery-directory-contract.md)：完整 candidate 和最小 gate 先于 current mutation，path-set+bytes identical 是 no-op，changed 使用 `history/<max+1>/` 整包归档，handled failure/`INT`/`TERM` 回滚。`sources/` 不由普通发布修改，只有显式 managed 且持续引用的 assets 随版归档；unknown、legacy、partial、ambiguous 或 symlink 状态必须先走 [audit → confirm → execute](agent-output-cleanup-prompt.md)。不承诺 `SIGKILL`、断电或多文件跨路径原子，也不自动删除 history。
 
-`graduate-resume` 当前版本为 `0.3.2`，已实现离线 `validate` / `target` / `plan` / `render` / `batch` / `verify` CLI、三主题 Markdown/Typst/PDF 生成及 patch/authority 事务交付。当前还包含实际 Typst 排版测量、逐栏铺满检查、现代简洁与个性设计的强制双栏、网格信息栏、透明照片槽位、本地模块图标及岗位词组强调。功能实现和定向回归不等于完整发布验收：Phase 49 的发布前提、六 runtime 安装、人工 UAT 等证据尚未齐备，因此仍不纳入已验收的 clean-delivery coverage 集合，也不宣称六 runtime 均已实测通过。
+`graduate-resume` 当前版本为 `0.6.2`。用户未另行指定时，简历包目标是 44 款不同版式合订为一个 PDF；离线 `render` / `batch` 是生成基础三主题的子步骤，不是 44 款合集本身。逐款校验不合格或不足 44 时必须如实报告，不能将三份独立文件或 ZIP 冒充完整简历包。技能还包含实际 Typst 排版测量、逐栏铺满检查、双栏主题、本地字体图标及岗位词组强调。功能实现和定向回归不等于完整发布验收：Phase 49 的发布前提、六 runtime 安装、人工 UAT 等证据尚未齐备，因此仍不纳入已验收的 clean-delivery coverage 集合，也不宣称六 runtime 均已实测通过。
 
 ## Runtime Notes
 
@@ -67,7 +69,7 @@
 
 - `graduate-resume` 必须 whole-folder 安装，保留 canonical `skills/graduate-resume/SKILL.md`、`references/`、`templates/`、`fixtures/`、`scripts/`、`fonts/` 和 `assets/`，包括字体清单及字体、图标许可；只复制入口会丢失校验、测量、渲染与验收所需文件。
 - public fallback 是 `skills/graduate-resume/scripts/graduate-resume.sh <command>`，提供 `validate`、`target`、`plan`、`render`、`batch`、`verify`。`render` 与 `batch` 必须先预检，再以相同参数追加 `--confirm` 发布；`verify --workdir <caller-owned-dir>` 的验收证据不得混入正式交付根。
-- 运行依赖 Bash、Python、PyYAML、PyMuPDF、Pillow、Poppler，以及严格锁定的 Typst `0.15.0`；编译使用 skill-local 字体和 `--ignore-system-fonts`。安装时核验依赖、输入及支持文件读取权限、shell 执行权限和 delivery/workdir 写入边界，不由离线 CLI 联网安装依赖。
+- 运行依赖 Bash、Python、PyYAML、Pillow、`pypdf`，以及 PDF 读取后端 PyMuPDF 或 pypdfium2 和严格锁定的 Typst `0.15.1`；编译使用 skill-local 字体和 `--ignore-system-fonts`。安装时核验依赖、输入及支持文件读取权限、shell 执行权限和 delivery/workdir 写入边界，不由离线 CLI 联网安装依赖。
 - 所有命令都以离线、零 token 为前提；六 runtime 的 whole-folder discovery、frontmatter、权限和 workdir 行为仍需 installation-time verification，尤其不能假定 OpenClaw 与 Hermes Agent 的安装路径或自动脚本发现行为。完整验收规则见 `skills/graduate-resume/references/phase-49-verification-contract.md`；单次 PDF 生成成功或定向测试通过不能替代完整验收。
 - whole-folder 安装不表示可以把学生工作目录复制到仓库。发布包仅保留通用代码、规则、模板、字体、图标和虚构夹具；真实学生简历、照片和产物不得提交。提交前运行 `test_publication_contract` 并审查暂存区，具体边界见 `skills/graduate-resume/references/repository-publication.md`。
 
@@ -159,6 +161,17 @@ References:
 - 当前技能依赖仍由各技能声明，不能假设 DSH 插件已经提供 Python、Typst、Office/PDF、浏览器或全部外部包。命令、网络、输入/支持读与授权交付根/owned `.work`/独立核查目录写权限按会话实际工具与权限核验，不把本仓库写成可执行插件包。
 
 安装助手 `scripts/install-dsh-skills.py` 默认只读检查，`--install` 才复制，已有不同目标须 `--replace` 并保留 `.presto-backups/` 回滚目录；复制后校验完整目录 SHA-256 清单，不改动 DSH profile 或凭据。该助手依赖 Python 3 + PyYAML，不负责依赖安装和 DSH 运行测试。
+
+### HarmonyOS（DSHM 设备端）
+
+2026-11-30 在 HarmonyOS PC（2in1，aarch64）实机核验，完整基线与逐技能状态见 [HarmonyOS 适配](harmonyos-adaptation.md)。这里是兼容性摘要：
+
+- 复用 DSH 的发现与加载规则；额外区分 HarmonyOS 档位：PC/2in1 可执行随包 ELF，手机/平板档未验证，不能套用本机结论。
+- 工作区是用户可见目录，按普通路径读写；工作区回退到沙箱时，成品必须用 `publish` 交回 `Download/<包名>/`。
+- Python 有两个入口：终端 `python3` 是带 PyYAML/Pillow/lxml/python-pptx/python-docx/openpyxl 的 toolchain CPython；DSH `python` 工具只有标准库且不能 `execve`。生产脚本用前者，短代码和纯标准库处理用后者。
+- Typst 0.15.1、`soffice` 转换 shim、`pdftoppm` 与 `pdfunite` 可用；`qpdf`、`jq`、PyMuPDF、NumPy、Matplotlib 缺失。`graduate-resume` 已改用 pypdfium2/Pillow 回退，PyMuPDF-only 物理测试显式 skip。
+- Git 2.47.3 的 `clone`/`fetch`/`push`/`ls-remote` 触发 `run-command.c:525` 并中止，因此 `presto-toolchain-and-upgrade` 的本机 GitHub 同步为平台受限，只能报告阻塞。
+- 写文件技能仍遵守 canonical clean-delivery；`end-of-term-teaching-materials`、`gongwen`、`teaching-design-package`、`tiaokedan` 的四/五/三件套已在本机完整跑通，`graduate-resume` 的三主题、照片 PDF、PDF 物理门和 8 款参考样式也已跑通；其 `verify` 仍按契约报告发布前提/人工 UAT 证据缺失。
 
 ### 专业调研报告
 

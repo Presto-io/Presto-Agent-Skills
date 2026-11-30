@@ -1,9 +1,9 @@
 ---
 name: "graduate-resume"
-description: "Use when collecting, reviewing, validating, and preparing a verified Chinese graduate resume source package for offline generic or targeted resume generation with optional photo and deterministic Markdown/Typst/PDF outputs."
+description: "Use when collecting and verifying Chinese graduate resume facts, or generating a generic or targeted resume package; by default a package combines 44 styles in one PDF, with an optional photo."
 metadata:
   short-description: "毕业生简历资料契约与离线生成工作流"
-  version: "0.6.1"
+  version: "0.6.2"
   portability: "canonical"
   supported-runtimes:
     - Codex
@@ -40,7 +40,7 @@ metadata:
 
 ## 本次任务与质量基线
 
-开始时从当前对话和已批准产物确认“人数 × 每人套数 × 每套页数”、参考版本、文案要求与照片模式。“44套”表示44种版式，“44页”可能表示合集页数，不将两者或人数互相替代；只有上下文仍无法判断时才追问。用户要求重写或参照他人写法时先阅读 `references/job-focused-writing.md`，完成语义重写后再排版；参考他人的行文而不借用其经历。批量修订与交付核查见 `references/revision-quality-contract.md`，本次更正须同步所有受影响的单份、合集和压缩包。
+开始时从当前对话和已批准产物确认“人数 × 每人套数 × 每套页数”、参考版本、文案要求与照片模式。默认人类工作流中的“简历包”是**一名候选人的一个超长合订 PDF**：包含目录中的 44 款不同版式（基础三主题 + 视觉 41 款），理想情况下每款占 1 页；“44套”表示 44 种版式，“44页”表示合集页数时才按页数理解，不将两者或人数互相替代。用户明确要求其他数量、单款/三主题、拆分文件或其他格式时，以该显式要求为准；不得隐式改成三份或 ZIP。只有上下文仍无法判断时才追问。用户要求重写或参照他人写法时先阅读 `references/job-focused-writing.md`，完成语义重写后再排版；参考他人的行文而不借用其经历。批量修订与交付核查见 `references/revision-quality-contract.md`，本次更正须同步所有受影响的单份和合集。
 
 ## Canonical Workflow
 
@@ -50,23 +50,30 @@ metadata:
 2. 对缺失且影响可信度的资料执行一次追问，不循环追问。
 3. 生成或更新 `graduate-resume.md`：把首页信息栏所需的 `profile`、可选本地 `photo` 路径和派生偏好写入 YAML frontmatter；把教育、技能、证书、项目、实训、经历和目标写入 Markdown 正文。
 4. 运行 `validate` 检查 schema、必填、稳定 ID、待确认事实、照片状态和 target 完整度。
-5. 资料通过 `validate` 后，使用 `render --generic` 或 `render --target <stable-id>` 预检单份版本；使用 `batch` 预检 generic 与全部 confirmed targets。两个命令都固定生成保守稳妥、现代简洁、个性设计三个主题。
+5. 资料通过 `validate` 后，使用 `render --generic` 或 `render --target <stable-id>` 预检单份版本；使用 `batch` 预检 generic 与全部 confirmed targets。这两个底层命令生成保守稳妥、现代简洁、个性设计三个基础主题，仅是简历包的准备步骤。
 6. 检查预检中的版本矩阵、逐条件四态、gap allow、完整 stems 和 `added/updated/unchanged/removed`。没有确认时不改变 current/history；确认无误后用完全相同参数追加 `--confirm --approval-digest <该次预检输出的64位digest>`。
-7. 逐页查看三种主题的 PDF 栅格预览，检查左右栏顶端、窄栏换行、联系方式、模块间距、裁切和续页。单页与双页都检查逐栏铺满，不能只检查“放得下”。布局计划冻结模块分配、栏宽、明细间距与逐栏弹性间隙；逐页 `fill_satisfied` 为 false 时说明留白原因，不能声称满足铺满。正常内容优先单页；自动双页必须两页均达标，强制双页内容不足时显示警告。联系方式从 `profile.contact` 展示，不要重复写进摘要。
-8. 失败时按稳定错误码修正事实、覆盖冲突、gap、照片、字体、命名碰撞或投递根异常，再重新预检。不要手工发布 partial triple 或绕过 `.work`/history 审计。
-9. 使用 `verify --workdir <临时证据目录>` 运行完整技能验收。其发布、跨运行环境和人工 UAT 证据缺失应如实说明，不能替代本次产物的 PDF 页数、内容与视觉检查。排版回归入口见 `references/targeted-render-delivery-contract.md`。
+7. 逐页检查三个基础主题的布局、文字和照片；单页与双页都检查逐栏铺满。`fill_satisfied` 为 false 时如实说明，不能声称满足铺满。正常内容优先单页；自动双页须两页达标，强制双页内容不足时显示警告。
+8. **用户要求“简历包”且未指定其他数量时，继续生成目录中的其余 41 款，并连同基础三款合订为一个 PDF，目标共 44 款。** 不得在三个基础主题完成后停止并把三份文件或 ZIP 当作简历包交付。逐款核验、合订、统计实际款数和页数；不合格或缺失时如实说明，不伪报 44 款。
+9. 失败时按稳定错误码修正事实、覆盖冲突、gap、照片、字体、命名碰撞或投递根异常，再重新预检。不要手工发布 partial triple 或绕过 `.work`/history 审计。
+10. 使用 `verify --workdir <临时证据目录>` 运行完整技能验收。其发布、跨运行环境和人工 UAT 证据缺失应如实说明，不能替代本次产物的 PDF 页数、内容与视觉检查。排版回归入口见 `references/targeted-render-delivery-contract.md`。
 
-## 可选视觉样式选样
+## 简历包的视觉样式
 
 生成前核对用户提供的全部已确认事实，尤其是技能说明、资格证书、实训动作和实习职责；不要只提取标题而丢弃说明。可将已提供的事实整理成清楚的行动描述，但不得补造课程、成绩、熟练度、项目或量化成果。正常内容优先充实一页；确需两页时两页都须有充分正文。资料不足时说明缺失事实，不以超大间距或重复内容冒充铺满。
 
 全部运行环境必须使用本技能的模板目录和渲染脚本，不得另建布局族或仅换配色冒充 44 款模板。模板总数是候选目录数量，不是交付保底数量。生成前阅读 `references/visual-styles.md` 的有限轮次选样流程和 `catalog.json` 的逐模板推荐字数。先依据真实资料准备一次正文；不在推荐范围时最多重新组织一次已确认事实，资料仍不足则排除该款，不编造、不堆套话、不删除必须保留的事实。
 
-41 款视觉样式固定执行：默认字号渲染并检测 → 必要时在模板范围内调整字号一次并复检 → 保留合格版或排除。禁止重复调用渲染器重置次数、继续改字号、放宽阈值或为凑齐 44 款改模板。Typst `measure/query` 检查正文区域未用高度和模块间隔，PDF 检查逐页密度、完整性、安全区及字体。`--allow-sparse-preview` 仅供诊断，不得进入合订本。使用 `graduate_resume_style_collection.py` 自动生成合格样式合订本和逐款排除清单；全不合格时不生成空合订本。基础三主题保持原事务入口与逐栏冻结测量，不额外循环调字号；通过其原有逐栏检查后才可通过 `--canonical FINAL_MD PLAN_JSON` 加入同一合集。
+41 款视觉样式固定执行：默认字号渲染并检测 → 必要时在模板范围内调整字号一次并复检 → 保留合格版或排除。禁止重复调用渲染器重置次数、继续改字号、放宽阈值或为凑齐 44 款改模板。Typst `measure/query` 检查正文区域未用高度和模块间隔，PDF 检查逐页密度、完整性、安全区及字体。`--allow-sparse-preview` 仅供明确标注的模拟诊断展示，不得进入正式合订本或冒充合格。使用 `graduate_resume_style_collection.py` 自动生成合格样式合订本和逐款排除清单；全不合格时不生成空合订本。基础三主题保持原事务入口与逐栏冻结测量，不额外循环调字号；通过其原有逐栏检查后才可通过 `--canonical FINAL_MD PLAN_JSON` 加入同一合集。
 
 八款参考复刻的有照片版本由技能内置脚本在运行时生成抠图、网点、相纸和装饰组合，不能直接覆盖为统一矩形照片槽。照片须为经透明度验证的 PNG、浅色纯背景或可可靠分离的均匀蓝/绿背景人像；无法可靠抠图时返回 `PORTRAIT_CUTOUT_REQUIRED`，不可静默退化。无照片版本继续使用不含人像的背景。
 
 模板目录共 44 款：基础三主题、风格合集 33 款、美图参考复刻 8 款。需要后 41 款单页视觉选样、对照修订或数字居中调整时，阅读 `references/visual-styles.md`，使用 `scripts/graduate_resume_styles.py`。此入口消费已验证的最终 Markdown，另存 PDF，不替代三主题 `render` / `batch` 的事务、资料校验与 current/history 契约。
+
+### 默认简历包与 44 款演示合集
+
+在没有其他显式交付要求时，“简历包”应按一个包含 44 款版式的超长合订 PDF 规划：基础三主题和视觉 41 款各作为独立样式页，理想目标为每款 1 页，合订顺序和实际页数写入交付报告。`render`/`batch` 仍只负责其公开的通用或定向三主题子步骤；它们不会自动生成 44 款，也不能据此宣称已完成默认简历包。应先用三主题入口取得已验证的 canonical/plan 结果，再用视觉样式入口和 `graduate_resume_style_collection.py` 逐款生成、审计并合订；基础主题只有在提供对应 `FINAL_MD` 与 `PLAN_JSON` 后才会加入合集。
+
+默认目标数量为 44 款。若某款因事实不足、内容稀疏、溢出、照片抠图、字体、页边界或其他质量门禁失败，必须在 `selection-report.json` 和面向用户的报告中列出样式、失败原因、是否仅作带明确警示的模拟诊断，以及实际合格数量；不得悄悄只交三款、把低质或虚构内容凑入正式合集，或把未通过样式冒充正式合格。mock/演示可以保留诊断样张，但必须明确标注“非正式合格、不可用于真实学生交付”；正式包只合并通过门禁的页面。若 44 款无法全部合格，应报告 `request_satisfied: false` 或等价的未满足状态，并说明缺口，不以 ZIP 替代合订 PDF。用户显式要求其他数量或形式时优先执行该要求并报告实际数量。
 
 ## One-Time Questions
 
@@ -107,13 +114,20 @@ skills/graduate-resume/scripts/graduate-resume.sh batch \
 
 skills/graduate-resume/scripts/graduate-resume.sh verify \
   --workdir <临时证据目录>
+
+# 默认简历包：三个基础主题由 render 产生；每款计划由 plan 产生。
+python3 skills/graduate-resume/scripts/graduate_resume_style_collection.py \
+  --input <已发布的最终Markdown> --output <全新内部合集目录> \
+  --canonical <保守稳妥Markdown> <保守稳妥plan.json> \
+  --canonical <现代简洁Markdown> <现代简洁plan.json> \
+  --canonical <个性设计Markdown> <个性设计plan.json>
 ```
 
 `render` 在 `--generic` 与 `--target` 中二选一，固定采用 patch 语义；`batch` 默认展开 generic + all confirmed targets，固定采用 authority 语义。`--retain`、`--exclude`、`--pin`、`--allow-gap-target` 可重复；不适用覆盖只有 `--not-applicable <target-id> <condition-id> <reason>` 这一种公开三参数语法。先运行上述命令查看预检，再追加 `--confirm --approval-digest <该次预检输出的64位digest>` 发布。
 
 ## Runtime Adapter Notes
 
-先检查所选 Python 环境能导入 PyYAML、Pillow、PyMuPDF，参考照片构图还需 NumPy；Typst 使用 0.15.1，Poppler 命令须可用。缺失依赖可安装到调用方工作目录的虚拟环境或依赖目录，不写入技能文件夹。
+先检查所选 Python 环境能导入 PyYAML、Pillow 与 PDF 读取后端（PyMuPDF 或 pypdfium2）；头像合成已不依赖 NumPy。Typst 使用 0.15.1；PDF 物理门不再强制 Poppler。缺失依赖可安装到调用方工作目录的虚拟环境或依赖目录，不写入技能文件夹。
 
 有照片的信息栏必须在整组文字与照片布局底部保留至少 3 mm 的实体内边距，使分割线与正文侧栏底色分离。不得依赖照片比文字高时自然产生的留白，或会在布局边界折叠的块间距；测量与正式渲染必须使用同一结构，并检查文字高于照片、照片高于文字两种情况。
 
@@ -135,6 +149,10 @@ Codex、Claude Code、Gemini CLI、OpenCode、OpenClaw 与 Hermes Agent 都应�
 
 整目录置于已启用 filesystem provider 的 `.dsh/skills`、`.agents/skills` 或 `customSkillDirs` 直属层；按精确名称用 `skill` 加载，支持资源相对返回的技能根读取。发现失败时显式读取本文件并执行本技能公开命令。核验实际依赖与工具插件、输入/支持读取、授权交付根/owned `.work` 和独立 verify workdir 写权限及 sandbox；源码核对不等于实机验收。
 
+### HarmonyOS（DSHM）
+
+整目录置于 DSH 技能根，按精确名称加载。本机 HarmonyOS PC 已用 toolchain Python 3.12、PyYAML、Pillow、pypdfium2、Typst 0.15.1 和技能内字体验证 `validate`、`plan`、`render`（三主题 PDF）、照片 PDF、PDF 物理门、视觉密度审计、头像抠图及 8 款参考样式。PyMuPDF/NumPy 在本机无法安装时，PDF 读取使用 `pypdfium2` 回退、头像合成使用 Pillow 回退；直接依赖 PyMuPDF 的物理测试会 skip，缺后端时物理门仍以 `LAYOUT_RENDER_MISMATCH` 失败关闭。`verify` 会按验收契约报告发布前提与人工 UAT 证据缺失，不能把 `render` 成功当作完整验收。交付根写用户可见工作区，回退沙箱时用 `publish`；真实学生资料与照片不得进入仓库或公开交付根。
+
 ## Outputs
 
 - `graduate-resume.md`: 候选人可审阅的 canonical 资料源文件。YAML 只保存信息栏和派生偏好；正文按语义模块保存其余事实，正文顺序不是事实语义。
@@ -142,7 +160,8 @@ Codex、Claude Code、Gemini CLI、OpenCode、OpenClaw 与 Hermes Agent 都应�
 - target brief summary / frozen plan: 输出不含候选人事实、照片路径或 EXIF 的 JSON 摘要。
 - layout evidence: `verify` 仅在调用方临时 workdir 中生成受控 Typst/PDF/PNG 样张证据。
 - render/batch preflight: 只显示有界版本矩阵、四态、digest、stems 和 delta，不显示完整理由、联系方式、照片路径或绝对路径。
-- current: 平铺的正式 Markdown/Typst/PDF triples；不包含 manifest sidecar、完整 evidence、preview、照片中间件或日志。
+- 默认简历包：一个合订 PDF，目标为 44 款不同版式；不足时明确报告实际款数与原因，不默认交付 ZIP。模拟诊断合集必须标注为非正式。
+- 基础主题子流程 current: 平铺的正式 Markdown/Typst/PDF triples；不包含 manifest sidecar、完整 evidence、preview、照片中间件或日志。
 - history: 只归档 updated/removed 的旧完整 triples；精确 no-op 不创建 history、不改变 inode/mtime。
 
 ## Verification

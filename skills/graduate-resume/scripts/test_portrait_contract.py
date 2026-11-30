@@ -2,8 +2,13 @@
 from pathlib import Path
 import os
 import subprocess
+import sys
 import tempfile
 import unittest
+
+# Allow the documented repo-root invocation (`python3 -m unittest <path>`),
+# which does not put the test's own directory on sys.path.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from PIL import Image, ImageDraw
 from graduate_resume_portrait import compose_background, prepare_portrait

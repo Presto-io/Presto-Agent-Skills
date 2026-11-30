@@ -163,6 +163,98 @@ function pathSetEqual(left, right) {
   return sortedLeft.every((name, index) => name === sortedRight[index]);
 }
 
+function readUInt16LE(buffer, offset) {
+  return buffer.readUInt16LE(offset);
+}
+
+function readUInt32LE(buffer, offset) {
+  return buffer.readUInt32LE(offset);
+}
+
+// Read ZIP central-directory entry names without depending on an external
+// `unzip` binary. HarmonyOS/busybox unzip lacks GNU `-Z1`, and the skill must
+// keep its OOXML validation offline and stdlib-only. The complete archive is
+// read through one held O_NOFOLLOW descriptor so a later path replacement
+// cannot change the bytes being parsed.
+function readHeldFile(target, label) {
+  let descriptor;
+  try {
+    descriptor = fs.openSync(target, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW);
+  } catch (error) {
+    fail('invalid_docx_candidate', `${label} cannot be opened without following links: ${error.message}`);
+  }
+  try {
+    const stat = fs.fstatSync(descriptor);
+    if (!stat.isFile() || stat.size <= 0) fail('invalid_docx_candidate', `${label} is not a regular non-empty file`);
+    if (!Number.isSafeInteger(stat.size)) fail('invalid_docx_candidate', `${label} is too large to parse safely`);
+    const archive = Buffer.alloc(stat.size);
+    let offset = 0;
+    while (offset < archive.length) {
+      const count = fs.readSync(descriptor, archive, offset, archive.length - offset, offset);
+      if (count <= 0) fail('invalid_docx_candidate', `${label} was truncated while being read`);
+      offset += count;
+    }
+    const after = fs.fstatSync(descriptor);
+    if (after.dev !== stat.dev || after.ino !== stat.ino || after.size !== stat.size) {
+      fail('invalid_docx_candidate', `${label} changed while being read`);
+    }
+    return archive;
+  } finally {
+    fs.closeSync(descriptor);
+  }
+}
+
+function listZipEntries(target) {
+  const archive = readHeldFile(target, 'OOXML package');
+  if (archive.length < 22) fail('invalid_docx_candidate', 'OOXML package is too small');
+  let eocd = -1;
+  const lowerBound = Math.max(0, archive.length - 22 - 0xffff);
+  for (let offset = archive.length - 22; offset >= lowerBound; offset -= 1) {
+    if (readUInt32LE(archive, offset) !== 0x06054b50) continue;
+    const commentLength = readUInt16LE(archive, offset + 20);
+    if (offset + 22 + commentLength === archive.length) {
+      eocd = offset;
+      break;
+    }
+  }
+  if (eocd < 0) fail('invalid_docx_candidate', 'OOXML package has no valid ZIP end-of-central-directory record');
+  const diskNumber = readUInt16LE(archive, eocd + 4);
+  const centralDisk = readUInt16LE(archive, eocd + 6);
+  const entriesOnDisk = readUInt16LE(archive, eocd + 8);
+  const entryCount = readUInt16LE(archive, eocd + 10);
+  const centralSize = readUInt32LE(archive, eocd + 12);
+  const centralOffset = readUInt32LE(archive, eocd + 16);
+  if (diskNumber !== 0 || centralDisk !== 0 || entriesOnDisk !== entryCount
+    || centralOffset === 0xffffffff || centralSize === 0xffffffff || entryCount === 0xffff) {
+    fail('invalid_docx_candidate', 'multi-disk and ZIP64 OOXML packages are not supported');
+  }
+  if (centralOffset > eocd || centralSize > eocd - centralOffset
+    || centralOffset + centralSize !== eocd) {
+    fail('invalid_docx_candidate', 'OOXML package central directory bounds are malformed');
+  }
+  const names = [];
+  let cursor = centralOffset;
+  const centralEnd = centralOffset + centralSize;
+  for (let index = 0; index < entryCount; index += 1) {
+    if (cursor > centralEnd || centralEnd - cursor < 46 || readUInt32LE(archive, cursor) !== 0x02014b50) {
+      fail('invalid_docx_candidate', 'OOXML package central directory is malformed');
+    }
+    const nameLength = readUInt16LE(archive, cursor + 28);
+    const extraLength = readUInt16LE(archive, cursor + 30);
+    const commentLength = readUInt16LE(archive, cursor + 32);
+    const recordLength = 46 + nameLength + extraLength + commentLength;
+    if (recordLength > centralEnd - cursor) {
+      fail('invalid_docx_candidate', 'OOXML package central-directory entry is truncated');
+    }
+    const nameStart = cursor + 46;
+    const nameEnd = nameStart + nameLength;
+    names.push(archive.subarray(nameStart, nameEnd).toString('utf8'));
+    cursor += recordLength;
+  }
+  if (cursor !== centralEnd) fail('invalid_docx_candidate', 'OOXML package central directory has trailing or missing bytes');
+  return { names, archive };
+}
+
 function validateCandidate(candidateRoot, expectedNames) {
   assertDirectory(candidateRoot, 'candidate root');
   const entries = fs.readdirSync(candidateRoot).sort();
@@ -182,18 +274,15 @@ function validateCandidate(candidateRoot, expectedNames) {
       if (header.toString('ascii') !== '%PDF-') fail('invalid_pdf_candidate', `${name} lacks a PDF header`);
     }
     if (name.endsWith('.docx')) {
-      const descriptor = fs.openSync(target, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW);
-      try {
-        const header = Buffer.alloc(2);
-        fs.readSync(descriptor, header, 0, 2, 0);
-        if (header.toString('ascii') !== 'PK') fail('invalid_docx_candidate', `${name} lacks an OOXML ZIP header`);
-      } finally {
-        fs.closeSync(descriptor);
-      }
       let entries;
       try {
-        entries = childProcess.execFileSync('unzip', ['-Z1', target], { encoding: 'utf8' }).split(/\n/).filter(Boolean);
+        const zip = listZipEntries(target);
+        if (zip.archive.length < 2 || zip.archive.subarray(0, 2).toString('ascii') !== 'PK') {
+          fail('invalid_docx_candidate', `${name} lacks an OOXML ZIP header`);
+        }
+        entries = zip.names;
       } catch (error) {
+        if (error instanceof DeliveryError) throw error;
         fail('invalid_docx_candidate', `${name} is not a readable OOXML package`);
       }
       if (!entries.includes('[Content_Types].xml') || !entries.includes('word/document.xml')) {
@@ -556,6 +645,7 @@ module.exports = {
   nextHistorySequence,
   pathSetEqual,
   publishBundle,
+  listZipEntries,
   validateExpectedNames,
 };
 

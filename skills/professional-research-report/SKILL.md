@@ -54,3 +54,4 @@ python3 <skill-root>/scripts/audit_docx.py <candidate.docx> --expected-figures <
 | OpenClaw | 安装时核验 exact skill root、整目录/支持文件发现、网络与 Python/渲染命令及输入读、交付根/`.work` 写权限；未实测自动发现时显式读取。 |
 | Hermes Agent | 核验活动 local/global skill root、支持文件、工具 execute/read/write、网络及渲染依赖；显式入口和 Python 审计 fallback 不扩大授权范围。 |
 | DeepSeek Harness | 整目录置于已启用 filesystem provider 的 `.dsh/skills`、`.agents/skills` 或 `customSkillDirs` 的直属层；用 `skill` 按精确名称加载，支持文件相对返回的资源根读取。失败时显式读取本文件和调用 Python；核验实际网络/渲染插件、输入读、授权交付根/`.work` 与独立核查目录写权限。 |
+| HarmonyOS（DSHM） | 整目录置于 DSH 技能根，按精确名称加载；标准库 `audit_docx.py` 已在本机运行，python-docx/lxml/Pillow 可用，Matplotlib 与完整 Word/PDF 渲染未验证。网络可达但仅按授权使用；交付根写工作区，回退沙箱时用 `publish`。 |

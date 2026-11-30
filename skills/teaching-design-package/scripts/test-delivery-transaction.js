@@ -6,7 +6,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const { publishBundle } = require('./delivery-transaction.js');
+const { publishBundle, listZipEntries } = require('./delivery-transaction.js');
 
 const FAULTS = [
   'after_candidate_validation',
@@ -422,6 +422,50 @@ function testRealRenderPackageCandidateIsolation() {
   });
 }
 
+function testZipParserHardening() {
+  withRoot((root, base) => {
+    const archivePath = path.join(base, 'valid.docx');
+    const python = [
+      'import sys, zipfile',
+      'with zipfile.ZipFile(sys.argv[1], "w", zipfile.ZIP_DEFLATED) as z:',
+      ' z.writestr("[Content_Types].xml", "<Types/>")',
+      ' z.writestr("word/document.xml", "<document/>")',
+    ].join('\n');
+    const created = childProcess.spawnSync('python3', ['-c', python, archivePath], { encoding: 'utf8' });
+    assert.strictEqual(created.status, 0, created.stderr);
+    const valid = listZipEntries(archivePath);
+    assert.deepStrictEqual(valid.names.sort(), ['[Content_Types].xml', 'word/document.xml']);
+    assert.strictEqual(valid.archive.subarray(0, 2).toString('ascii'), 'PK');
+
+    const bytes = fs.readFileSync(archivePath);
+    const eocd = bytes.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+    assert.ok(eocd > 0);
+    const centralSize = bytes.readUInt32LE(eocd + 12);
+    const centralOffset = bytes.readUInt32LE(eocd + 16);
+    const truncatedCentral = Buffer.from(bytes);
+    truncatedCentral.writeUInt32LE(centralSize + 1, eocd + 12);
+    fs.writeFileSync(path.join(base, 'forged-central.docx'), truncatedCentral);
+    assert.throws(() => listZipEntries(path.join(base, 'forged-central.docx')), /central directory|truncated|bounds/i);
+
+    const forgedEntry = Buffer.from(bytes);
+    forgedEntry.writeUInt16LE(0xffff, centralOffset + 30);
+    fs.writeFileSync(path.join(base, 'forged-extra.docx'), forgedEntry);
+    assert.throws(() => listZipEntries(path.join(base, 'forged-extra.docx')), /central-directory entry is truncated/i);
+
+    const forgedComment = Buffer.from(bytes);
+    forgedComment.writeUInt16LE(0xffff, centralOffset + 32);
+    fs.writeFileSync(path.join(base, 'forged-comment.docx'), forgedComment);
+    assert.throws(() => listZipEntries(path.join(base, 'forged-comment.docx')), /central-directory entry is truncated/i);
+
+    fs.writeFileSync(path.join(base, 'truncated.docx'), bytes.subarray(0, eocd));
+    assert.throws(() => listZipEntries(path.join(base, 'truncated.docx')), /end-of-central-directory|too small|central directory/i);
+
+    const link = path.join(root, 'linked.docx');
+    fs.symlinkSync(archivePath, link);
+    assert.throws(() => listZipEntries(link), /cannot be opened|symlink|invalid_docx/i);
+  });
+}
+
 const tests = [
   testFirstSameChangeAndGap,
   testDynamicRegistryAuthority,
@@ -432,6 +476,7 @@ const tests = [
   testHandledSignalsRestoreCurrent,
   testMutationGuards,
   testRealRenderPackageCandidateIsolation,
+  testZipParserHardening,
 ];
 
 let passed = 0;

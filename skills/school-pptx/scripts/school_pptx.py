@@ -206,7 +206,7 @@ def preview(path, out_dir, font_dirs):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="School PPTX native authoring utilities")
+    parser = argparse.ArgumentParser(prog="school-pptx", description="School PPTX native authoring utilities")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("doctor")
     for command in ("inspect", "check", "preview"):

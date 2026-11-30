@@ -74,6 +74,7 @@ The normal workflow does not expose JSON, CSV, manifest, task-map, score-summary
 | OpenClaw | exact skill root、frontmatter、support-file discovery 与 whole-folder 完整性必须 installation-time verification。 | automatic discovery 不作保证；installation-time verification 后仍保留显式 shell fallback。 | 安装时核验 Bash、Python 3、Typst；禁止联网与自动安装。 | installation-time verification 覆盖 execute/read/write。 | 安装时实测 allowlist/sandbox 只允许完整 folder、输入、delivery root 与 `.work`。 |
 | Hermes Agent | exact local/global path、frontmatter、support-file discovery 与 whole-folder 完整性必须 installation-time verification。 | automatic discovery 不作保证；明确保留 shell invocation fallback。 | 安装时核验 Bash、Python 3、Typst；禁止联网与自动安装。 | installation-time verification 覆盖 execute/read/write。 | 安装时实测 allowlist/sandbox 和 delivery root/`.work` 写入边界。 |
 | DeepSeek Harness | 整目录置于 `.dsh/skills`、`.agents/skills` 或 `customSkillDirs` 直属层；核对重名优先级。 | 按精确名称用 `skill` 加载，支持文件相对资源根解析；失败时显式读本文件并调用公开脚本。 | 核验本技能声明的依赖、字体及渲染器，不假定插件提供全部工具。 | 核验输入/支持文件读与授权交付根、owned `.work`、独立 verify workdir 写权限。 | 遵守会话权限与 allowlist；源码核对不等于实机验收。 |
+| HarmonyOS（DSHM） | 整目录置于 DSH 技能根，按精确名称加载；支持文件相对技能根读取，失败时显式调用 `scripts/end-of-term-teaching-materials.sh`。 | 显式 shell fallback 与安装检查不依赖自动脚本发现。 | Bash、Python 3.12、Typst 0.15.1 已在本机验证；XLSX 由 skill-local Python writer 生成；不联网、不自动安装。 | 核验输入/支持文件读、交付根与 owned `.work` 写；工作区回退沙箱时用 `publish` 发布成品。 | 四件套 exact set 与 clean-delivery 不变；`soffice`/`pdftoppm` 是 DSHM shim，不能替代完整 Office 视觉验收。 |
 
 ## Outputs
 

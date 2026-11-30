@@ -1,0 +1,4 @@
+# Keep the client and its pure-Python dependencies tested as a set.
+dulwich==1.2.22
+urllib3==2.8.0
+certifi==2026.11.20

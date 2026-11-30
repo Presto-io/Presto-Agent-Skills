@@ -60,6 +60,7 @@
 - unknown、legacy hidden directory、legacy `media/`、symlink、partial 或 ambiguous group 必须在 mutation 前失败关闭，并按 [确认式 cleanup contract](agent-output-cleanup-prompt.md) 处理。
 - normal render 不得持久化 manifest、status、model、log、diff、screenshot、staging、缓存、验证证据或 failed artifact 到成功根。空 support directory 不是必需 current；owned `.work` 在 success、no-op 或 handled failure 后应收尾。
 - `verify --workdir <caller-evidence-root>` 一类路径由调用方拥有，用于持久 verification evidence；它不是 delivery root，也不得被普通 publisher 扫描、归档或清理。
+- HarmonyOS 工作区通常是用户可见的 `Download/<包名>/`；如果会话工作区回退到沙箱，交付根仍遵守上面的目录结构，但成品必须用 `publish` 复制回用户可见目录，不能把“沙箱内成功”当作“用户已拿到文件”。
 - portable guarantee 仅包括 candidate isolation、单路径 replace 和 handled failure/`INT`/`TERM` rollback；不得写成 `SIGKILL`、断电或多文件跨路径硬原子。
 
 ## Templates
@@ -85,6 +86,7 @@ runtime 差异优先写进 canonical `SKILL.md` 的 `Runtime Adapter Notes`。�
 | Path | Purpose |
 |------|---------|
 | `docs/markdown-normalization-contract.md` | 记录文档工作流技能共享的 Markdown intermediate 归一化契约 |
+| `docs/harmonyos-adaptation.md` | 记录 HarmonyOS（DSHM 设备端）的路径、Python、Typst/Office/PDF、字体、权限和逐技能核验状态 |
 | `docs/clean-delivery-directory-contract.md` | 记录所有写文件技能共享的交付一级目录、多轮修改归档、最小验证和失败清理约束 |
 | `docs/agent-output-cleanup-prompt.md` | 提供审计、整理和安全清理历史 agent 散乱产物的可复用提示词 |
 
@@ -98,6 +100,7 @@ runtime 差异优先写进 canonical `SKILL.md` 的 `Runtime Adapter Notes`。�
 |------|---------|
 | `references/scheduling-contract.md` | v1.11 integrated teaching-design package 的共享排课合同，供后续 package skill 组合授课计划、教案和可选期末材料时引用 |
 | `test/1.11/scheduling-contract/` | 排课合同 fixture evidence，包含可审阅 source、确定性 JSON 和 Markdown 调度证据 |
+| `scripts/verify-harmonyos-adaptation.py` | HarmonyOS 适配静态覆盖检查与设备能力探测；只读，不安装依赖或修改配置 |
 | `skills/graduate-resume/SKILL.md` | 毕业生简历 skill 入口；真实资料校验、通用/定向三主题渲染、预检与事务交付，以及完整验收边界 |
 | `skills/teaching-design-package/SKILL.md` | 教学设计整包 skill 入口；它用 package-owned model、skill-local calendar 和包内 renderer 生成授课进度计划表、教学设计方案及可选整包交付，正常运行不依赖 sibling skill folders |
 | `skills/graduate-resume/references/schema-and-review-contract.md` | 毕业生简历字段职责、稳定 ID、复核状态、照片/target 契约与阻断规则 |

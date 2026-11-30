@@ -7,12 +7,12 @@ import hashlib
 from pathlib import Path
 from typing import Any
 
-import fitz
 from PIL import Image
 
 from graduate_resume_cli import CliError
 from graduate_resume_layout import FrozenResumePlan, _SECTION_LABELS
 from graduate_resume_final_markdown import load_final_resume
+from graduate_resume_pdf_reader import get_page_fonts, get_page_line_boxes, get_page_texts, open_pdf
 from graduate_resume_render import build_stem
 from graduate_resume_profile import personal_fields
 
@@ -31,8 +31,10 @@ def _page_texts(pdf_path: Path) -> list[str]:
     if not pdf_path.read_bytes().startswith(b"%PDF-"):
         _fail("受控产物不是 PDF。")
     try:
-        document = fitz.open(pdf_path)
-        return [page.get_text("text") for page in document]
+        with open_pdf(pdf_path) as document:
+            return get_page_texts(document)
+    except CliError:
+        raise
     except Exception as exc:
         raise CliError(LAYOUT_RENDER_MISMATCH, "无法提取受控 PDF 的逐页文字。") from exc
 
@@ -111,8 +113,8 @@ def verify_rendered_layout(plan: FrozenResumePlan, facts: dict[str, Any], pdf_pa
                         _fail("PDF 将冻结条目事实放入错误页面。")
         _verify_png_bounds(png_paths[index], (14, 14, 15, 15))
         if page.composition.fill_satisfied:
-            with fitz.open(pdf_path) as document:
-                lines = [line for block in document[index].get_text("dict")["blocks"] for line in block.get("lines", [])]
+            with open_pdf(pdf_path) as document:
+                lines = [{"bbox": list(box)} for box in get_page_line_boxes(document, index)]
                 boundary = (15 + page.composition.sidebar_width_mm + 3) * 72 / 25.4
                 columns = [lines] if not page.composition.sidebar_sections else [
                     [line for line in lines if line["bbox"][0] < boundary],
@@ -141,29 +143,29 @@ def observe_rendered_layout(markdown_path: Path, typst_path: Path, pdf_path: Pat
     if not typst_path.is_file() or typst_path.is_symlink():
         _fail("最终 Typst 产物无效。")
     try:
-        document = fitz.open(pdf_path)
-        pages = list(document)
-        if len(pages) not in (1, 2) or len(pages) != final.page_count or len(png_paths) != len(pages):
-            _fail("PDF/PNG 页数与最终 Markdown 不一致。")
-        page_records: list[dict[str, Any]] = []
-        for index, page in enumerate(pages):
-            width_mm, height_mm = page.rect.width * 25.4 / 72, page.rect.height * 25.4 / 72
-            if abs(width_mm - 210) > 0.5 or abs(height_mm - 297) > 0.5:
-                _fail("PDF 页面不是 A4 尺寸。")
-            png = png_paths[index]
-            if not png.is_file() or png.is_symlink():
-                _fail("PNG 页面无效。")
-            _verify_png_bounds(png, (14, 14, 15, 15))
-            with Image.open(png) as image:
-                size = image.size
-            fonts = sorted({str(item[3]) for item in page.get_fonts(full=True) if len(item) > 3 and item[3]})
-            if not fonts:
-                _fail("PDF 未观察到受控字体。")
-            page_records.append({
-                "page": index + 1, "pdf_pt": [round(page.rect.width, 3), round(page.rect.height, 3)],
-                "pdf_mm": [round(width_mm, 3), round(height_mm, 3)], "text_sha256": hashlib.sha256(page.get_text("text").encode("utf-8")).hexdigest(),
-                "fonts": fonts, "png": png.name, "png_sha256": hashlib.sha256(png.read_bytes()).hexdigest(), "png_size": list(size),
-            })
+        with open_pdf(pdf_path) as document:
+            pages = list(document)
+            if len(pages) not in (1, 2) or len(pages) != final.page_count or len(png_paths) != len(pages):
+                _fail("PDF/PNG 页数与最终 Markdown 不一致。")
+            page_records: list[dict[str, Any]] = []
+            for index, page in enumerate(pages):
+                width_mm, height_mm = page.rect.width * 25.4 / 72, page.rect.height * 25.4 / 72
+                if abs(width_mm - 210) > 0.5 or abs(height_mm - 297) > 0.5:
+                    _fail("PDF 页面不是 A4 尺寸。")
+                png = png_paths[index]
+                if not png.is_file() or png.is_symlink():
+                    _fail("PNG 页面无效。")
+                _verify_png_bounds(png, (14, 14, 15, 15))
+                with Image.open(png) as image:
+                    size = image.size
+                fonts = get_page_fonts(document, index)
+                if not fonts:
+                    _fail("PDF 未观察到受控字体。")
+                page_records.append({
+                    "page": index + 1, "pdf_pt": [round(page.rect.width, 3), round(page.rect.height, 3)],
+                    "pdf_mm": [round(width_mm, 3), round(height_mm, 3)], "text_sha256": hashlib.sha256(page.get_text("text").encode("utf-8")).hexdigest(),
+                    "fonts": fonts, "png": png.name, "png_sha256": hashlib.sha256(png.read_bytes()).hexdigest(), "png_size": list(size),
+                })
     except CliError:
         raise
     except Exception as exc:
