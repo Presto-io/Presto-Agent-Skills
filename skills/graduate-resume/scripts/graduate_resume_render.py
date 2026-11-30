@@ -5,9 +5,11 @@ from __future__ import annotations
 import dataclasses
 import hashlib
 import json
+import errno
 import os
 import re
 import shutil
+import stat as stat_module
 import tempfile
 import unicodedata
 from dataclasses import dataclass
@@ -53,23 +55,45 @@ def _canonical_root(path: Path | str) -> Path:
 
 
 def _open_root_no_follow(path: Path, *, create: bool) -> int:
-    if not path.is_absolute():
+    if not path.is_absolute() or len(path.parts) < 2:
         raise CliError(RENDER_INPUT_INVALID, "证据根授权路径无效。")
-    flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0)
-    descriptor = os.open(path.anchor, flags)
+    if not hasattr(os, "O_DIRECTORY") or not hasattr(os, "O_NOFOLLOW"):
+        raise OSError(errno.ENOTSUP, "缺少安全目录遍历能力")
+    directory_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    walk_flags = directory_flags
     try:
-        for index, component in enumerate(path.parts[1:]):
+        descriptor = os.open(path.anchor, directory_flags)
+    except OSError as exc:
+        if exc.errno not in (errno.EACCES, errno.EPERM) or not hasattr(os, "O_PATH"):
+            raise
+        # HarmonyOS can deny reading '/' while permitting an O_PATH directory
+        # handle. Start at that same root and walk every component with openat;
+        # never reopen a multi-component absolute path as a fallback. If the
+        # platform cannot provide the root handle, fail closed.
+        walk_flags = os.O_PATH | os.O_DIRECTORY | os.O_NOFOLLOW
+        descriptor = os.open(path.anchor, walk_flags)
+    try:
+        parts = path.parts[1:]
+        for index, component in enumerate(parts):
+            final = index == len(parts) - 1
+            flags = directory_flags if final else walk_flags
             try:
                 child = os.open(component, flags, dir_fd=descriptor)
             except FileNotFoundError:
-                if not create or index != len(path.parts[1:]) - 1:
+                if not create or not final:
                     raise
                 os.mkdir(component, 0o700, dir_fd=descriptor)
                 child = os.open(component, flags, dir_fd=descriptor)
+            try:
+                if not stat_module.S_ISDIR(os.fstat(child).st_mode):
+                    raise OSError(errno.ENOTDIR, "证据路径包含非目录或符号链接")
+            except BaseException:
+                os.close(child)
+                raise
             os.close(descriptor)
             descriptor = child
         return descriptor
-    except Exception:
+    except BaseException:
         os.close(descriptor)
         raise
 

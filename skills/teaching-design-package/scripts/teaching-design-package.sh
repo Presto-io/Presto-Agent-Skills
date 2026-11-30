@@ -849,8 +849,11 @@ cmd_render_package() {
     return 0
   fi
 
-  local run_id run_root candidate_dir evidence_dir model_path staging_dir
+  local run_root candidate_dir evidence_dir model_path staging_dir
   local module_statuses_json merge_status_json merge_status_path merge_log
+  # `run_id` stays global so the EXIT/INT/TERM trap can still reference it after
+  # this function returns under `set -u` (HarmonyOS shells surface the unbound
+  # variable error otherwise).
   run_id="$(node -e 'const c=require("crypto"); process.stdout.write(`${Date.now()}-${process.pid}-${c.randomBytes(6).toString("hex")}`)')"
   run_root="${OUT_DIR}/.work/${run_id}"
   candidate_dir="${run_root}/candidate"

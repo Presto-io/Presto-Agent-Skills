@@ -34,6 +34,12 @@
 - **D-18 patch 与 no-op：** `render` 固定 `mode=patch`，只能新增或更新所选版本，保留其他 current stems 且不得产生 removals。相同输入为 true no-op，不创建 history，不改变 current inode 或 mtime。
 - **D-19 authority 与 rollback：** `batch` 固定 `mode=authority`，确认后发布 candidate exact set 并移除 obsolete stems。事务使用 held directory、no-follow 检查、owned `.work`、完整旧 current rollback 和发布后 exact-set/bytes 验证；unknown、partial、symlink、stale work、collision 或批准摘要漂移均在 mutation 前失败。
 
+## D-20：默认 44 款简历包（人类工作流层）
+
+“简历包”在用户没有另行指定时，表示一个超长合订 PDF，目标集合是 44 款不同版式：基础三主题加视觉 41 款，理想情况下每款一页。该语义属于人类交付编排层；`render` 和 `batch` 的公开契约仍只展开 generic/target × 三主题，属于默认简历包的子步骤，不自动生成 44 款，也不默认生成三份独立文件或 ZIP。基础三主题必须先通过其原有事务和冻结布局门禁，再以 `--canonical FINAL_MD PLAN_JSON` 显式加入样式合集。
+
+合集编排必须以已验证的最终 Markdown 为唯一事实源，逐款执行视觉、页数、密度、安全区、字体和照片门禁，并在一个合订 PDF 中按确定顺序合并通过者。`--expected-count 44`（或等价的请求计数）用于把默认目标写入报告；报告至少区分目录候选数、请求数、实际合格数、排除样式及原因，并在不足时标记 `request_satisfied: false`。失败样式可在用户明确要求的 mock 中作为带“模拟诊断/非正式合格”警示的样张展示，但不得进入正式合集、不得用于真实学生，也不得用虚构事实、重复内容、放宽门禁或无提示的 ZIP 来补数。用户显式指定其他数量、拆分方式或文件格式时，按显式要求生成并报告实际结果。
+
 ## 照片自包含契约
 
 照片必须来自用户明确提供的本地 JPEG/PNG。使用锁定的 Typst 0.15.1 在零边距透明页面上执行 contain、保持宽高比、允许等比放大、禁止拉伸和裁切，以透明像素补齐槽位而不添加白色底框，并以 `--format png --ppi 300 --creation-timestamp 0` 生成 `413 × 579`、300 PPI 栅格基准的 PNG。输出重新解码验证 IHDR，移除 EXIF、方向、源文件名和路径 metadata。
@@ -70,7 +76,7 @@ skills/graduate-resume/scripts/graduate-resume.sh batch \
 
 自动双页仅在两页都达到铺满标准时成立；资料过短不自动拆双页。用户显式强制两页时允许保留留白，但计划必须带警告并建议单页，不能标记为达标。单页内容完整且结构安全但未铺满时，同样保留真实留白并说明原因，不补造事实。侧栏背景随内容高度收缩；双栏主题的续页也必须有左右两栏正文，无法组成时失败，不改为全宽。姓名、联系方式、摘要与照片分别展示；重复的求职标题和方向不重复印刷。
 
-在可用的 Typst 0.15.1、PyYAML、PyMuPDF、Pillow、Poppler 环境中，从 `scripts/` 运行：
+在可用的 Typst 0.15.1、PyYAML、Pillow 与 PDF 读取后端（PyMuPDF 或 pypdfium2）环境中，从 `scripts/` 运行：
 
 ```bash
 python3 -m unittest test_layout_contract test_theme_contract test_layout_fixtures

@@ -6,6 +6,7 @@ import hashlib
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -183,11 +184,17 @@ class PublicCliContractTests(unittest.TestCase):
             fake_runtime = root / "typst-fake"
             fake_runtime.write_text("#!/bin/sh\nprintf 'typst 9.9.0\\n'\n", encoding="utf-8")
             fake_runtime.chmod(0o755)
+            # The original target must exist on every supported host; /opt is
+            # absent on HarmonyOS, where the previous macOS-only path made the
+            # symlink-resolution test fail before the controlled swap.
+            # Resolve the real controlled Typst binary (not a macOS-only path)
+            # so version/fonts/compile still run while the source path is swapped.
+            original_runtime = Path(shutil.which("typst") or "typst")
 
             def capture_resolve(*args: object, **kwargs: object):
                 resolve_calls.append((args, kwargs))
                 runtime_link.unlink(missing_ok=True)
-                runtime_link.symlink_to(Path("/opt/homebrew/bin/typst"))
+                runtime_link.symlink_to(original_runtime)
 
                 def replace_source() -> None:
                     runtime_link.unlink()

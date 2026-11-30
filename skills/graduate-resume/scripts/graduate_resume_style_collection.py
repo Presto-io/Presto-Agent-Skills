@@ -55,7 +55,7 @@ def canonical_audit(final, plan_path, source):
     return document.theme_key, pdf, dict(audit, typst_frozen_regions=regions)
 
 
-def collect(source, output, *, typst='typst', photo=None, font_paths=(), canonical=(), expected_count=None):
+def collect(source, output, *, typst='typst', photo=None, font_paths=(), canonical=(), expected_count=44):
     from pypdf import PdfReader, PdfWriter
     if expected_count is not None and (isinstance(expected_count, bool) or not isinstance(expected_count, int) or expected_count < 1):
         raise ValueError("COLLECTION_EXPECTED_COUNT_INVALID")
@@ -128,7 +128,7 @@ def main():
     parser.add_argument('--input', type=Path, required=True)
     parser.add_argument('--recommend', action='store_true')
     parser.add_argument('--output', type=Path)
-    parser.add_argument('--expected-count', type=int, help='Requested number of resume styles per person; mismatch exits nonzero')
+    parser.add_argument('--expected-count', type=int, default=44, help='Requested number of resume styles per person (default: 44); mismatch exits nonzero')
     parser.add_argument('--photo', type=Path)
     parser.add_argument('--typst', default=os.environ.get('TYPST_BIN', 'typst'))
     parser.add_argument('--font-path', type=Path, action='append', default=[])
