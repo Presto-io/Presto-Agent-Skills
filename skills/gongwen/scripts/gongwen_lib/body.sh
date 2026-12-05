@@ -64,11 +64,21 @@ normalize_heading_text() {
   NORMALIZED_HEADING_TEXT="$s"
 }
 
+is_attachment_label() {
+  [[ "$1" == '附件：' || "$1" == '附件:' ]]
+}
+
 emit_paragraph() {
-  local text="$1" noindent="${2:-false}" rendered
+  local text="$1" noindent="$2" opening="$3" rendered
   strip_trailing_markers "$text"
   text="$STRIPPED_TEXT"
-  [[ "$MARKER_NOINDENT" == true ]] && noindent=true
+  if [[ "$MARKER_NOINDENT" == true ]]; then
+    noindent=true
+  elif [[ "$MARKER_INDENT" == true ]]; then
+    noindent=false
+  elif is_attachment_label "$text" || { [[ "$opening" == true ]] && [[ "$text" == *： || "$text" == *: ]]; }; then
+    noindent=true
+  fi
   rendered="$(render_inline "$text")"
   if [[ "$noindent" == true ]]; then
     printf '#block[#set par(first-line-indent: 0pt)\n#block[\n%s\n\n]\n]\n' "$rendered"
@@ -114,9 +124,12 @@ is_plain_following_paragraph() {
   line="$(trim "$1")"
   [[ -n "$line" ]] || return 1
   case "$line" in
-    "#"*|"|"*|">"*|"- "*|"!"*|"\`\`\`"*) return 1 ;;
+    "#"*|"|"*|">"*|"- "*|"!"*|"\`\`\`"*|":::"*|*"<!--"*) return 1 ;;
   esac
   [[ "$line" =~ ^[0-9]+\. ]] && return 1
+  strip_trailing_markers "$line"
+  [[ "$MARKER_NOINDENT" == true || "$MARKER_INDENT" == true ]] && return 1
+  is_attachment_label "$STRIPPED_TEXT" && return 1
   return 0
 }
 
@@ -131,7 +144,7 @@ emit_code_block() {
 
 render_body() {
   local total="${#BODY_LINES[@]}" i=0 line next next2 noindent=false in_comment=false code lang rows caption j last_list_kind="" marker_output canonical_title
-  HAS_SEEN_HEADER=false
+  local opening=true
   TABLE_COUNTER=0
   FIGURE_COUNTER=0
   while (( i < total )); do
@@ -181,8 +194,8 @@ render_body() {
     fi
 
     if [[ "$line" =~ ^(#{2,5})[[:space:]]+(.*)$ ]]; then
-      HAS_SEEN_HEADER=true
       local level="${#BASH_REMATCH[1]}" heading="${BASH_REMATCH[2]}"
+      opening=false
       j=$((i + 1))
       if (( j < total )) && is_plain_following_paragraph "${BODY_LINES[$j]}"; then
         emit_runin_heading "$level" "$heading" "${BODY_LINES[$j]}"
@@ -251,16 +264,8 @@ render_body() {
       ((i++)); continue
     fi
 
-    if [[ "$HAS_SEEN_HEADER" == false ]]; then
-      local rendered
-      rendered="$(render_inline "$line")"
-      if [[ "$rendered" == *"：" || "$rendered" == *":" ]]; then
-        printf '#block[#set par(first-line-indent: 0pt)\n#block[\n%s\n\n]\n]\n' "$rendered"
-        last_list_kind=""
-        ((i++)); continue
-      fi
-    fi
-    emit_paragraph "$line" "$noindent"
+    emit_paragraph "$line" "$noindent" "$opening"
+    opening=false
     last_list_kind=""
     ((i++))
   done
