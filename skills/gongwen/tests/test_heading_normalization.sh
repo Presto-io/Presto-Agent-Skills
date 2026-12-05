@@ -75,4 +75,94 @@ if grep '^#let FONT_XBS' "$TMP_DIR/clean/heading.typ" | grep -Eq 'SimSun|STSong|
   exit 1
 fi
 
-printf 'gongwen 标题归一化与字体 fallback 测试通过。\n'
+render_indent_case() {
+  local name="$1"
+  mkdir "$TMP_DIR/$name"
+  {
+    printf '%s\n' '---' 'title: "缩进测试"' 'author: "测试单位"' 'date: "2026-06-13"' 'template: gongwen' 'signature: false' '---' ''
+    while IFS= read -r line; do printf '%s\n' "$line"; done
+  } > "$TMP_DIR/$name/notice.md"
+  "$RENDERER" render --input "$TMP_DIR/$name/notice.md" --typ "$TMP_DIR/$name/notice.typ" >/dev/null
+}
+
+assert_indent() {
+  local name="$1" text="$2" want="$3"
+  awk -v text="$text" -v want="$want" '
+    $0 == text { count++; if ((previous == "#block[" ? "flush" : "indent") != want) bad = 1 }
+    { previous = $0 }
+    END { exit (count != 1 || bad) }
+  ' "$TMP_DIR/$name/notice.typ" || {
+    printf '缩进不符合预期（%s，%s）：%s\n' "$name" "$want" "$text" >&2
+    exit 1
+  }
+}
+
+render_indent_case opening <<'EOF'
+# 缩进测试
+
+<!-- 此注释不计入首段 -->
+临时评审组：
+
+这是普通正文。
+
+现将有关事项通知如下：
+
+## 事项说明
+附件:
+
+附件：现场领取。
+
+需要顶格的提示：{.noindent}
+EOF
+assert_indent opening '临时评审组：' flush
+assert_indent opening '这是普通正文。' indent
+assert_indent opening '现将有关事项通知如下：' indent
+assert_indent opening '附件：' flush
+assert_indent opening '附件：现场领取。' indent
+assert_indent opening '需要顶格的提示：' flush
+
+render_indent_case ascii <<'EOF'
+评审秘书组:
+
+补充事项:
+EOF
+assert_indent ascii '评审秘书组：' flush
+assert_indent ascii '补充事项：' indent
+
+render_indent_case ordinary <<'EOF'
+普通首段没有冒号。
+
+后续事项：
+
+## 排版标记
+::: {.noindent}
+沿用旧版顶格区块。
+区块内缩进。{.indent}
+区块内两种标记。{.indent}{.noindent}
+:::
+
+结束后恢复缩进：
+EOF
+assert_indent ordinary '普通首段没有冒号。' indent
+assert_indent ordinary '后续事项：' indent
+assert_indent ordinary '沿用旧版顶格区块。' flush
+assert_indent ordinary '区块内缩进。' indent
+assert_indent ordinary '区块内两种标记。' flush
+assert_indent ordinary '结束后恢复缩进：' indent
+
+render_indent_case section_first <<'EOF'
+## 第一节
+
+分节首段：
+EOF
+assert_indent section_first '分节首段：' indent
+
+render_indent_case override <<'EOF'
+显式缩进的开头：{.indent}
+
+附件：
+EOF
+assert_indent override '显式缩进的开头：' indent
+assert_indent override '附件：' flush
+
+printf 'gongwen 标题归一化、字体 fallback 与正文缩进测试通过。\n'
