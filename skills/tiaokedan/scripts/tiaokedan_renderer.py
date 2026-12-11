@@ -262,7 +262,6 @@ def normalize_table_cells(cells: list[str], row_index: int) -> list[str]:
 
 def normalize_scalar(value: str) -> str:
     normalized = value.strip()
-    normalized = normalized.replace("调换教师", "调换教师")
     return normalize_inline_dates(normalized)
 
 
