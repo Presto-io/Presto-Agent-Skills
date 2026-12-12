@@ -4,12 +4,18 @@ Presto Agent Skills 是一套给 AI 助手用的技能，帮助教师和办公�
 
 ## 可以做什么
 
-| 场景 | 可以得到什么 |
+| 任务 | 可以得到什么 |
 | --- | --- |
-| 教学材料 | 根据课程资料编写可打印的[讲义](skills/course-handout/SKILL.md)，或整理[期末教学材料和表格](skills/end-of-term-teaching-materials/SKILL.md) |
-| 公文 | 将已有文稿整理为符合约定版式的[公文 PDF](skills/gongwen/SKILL.md) |
-| 学校 PPT | 按学校统一模板制作[可编辑的 PowerPoint](skills/school-pptx/SKILL.md) |
-| 毕业生简历 | 根据已核实的经历和目标岗位制作[不同风格的简历 PDF](skills/graduate-resume/SKILL.md) |
+| [编写课程讲义](skills/course-handout/SKILL.md) | 把课程资料整理成配图、可打印的讲义 PDF。 |
+| [制作教学设计包](skills/teaching-design-package/SKILL.md) | 整合授课进度计划和实操教案，按需拆出期末提交材料。 |
+| [整理期末教学材料](skills/end-of-term-teaching-materials/SKILL.md) | 汇总期末提交文档和成绩表，生成 PDF 和 Excel 工作簿。 |
+| [起草和排版公文](skills/gongwen/SKILL.md) | 将已有文稿整理为符合约定版式的公文 PDF。 |
+| [制作调课单](skills/tiaokedan/SKILL.md) | 根据调课信息生成可审阅的调课单或调课说明。 |
+| [撰写工作总结和述职报告](skills/evidence-backed-work-summary/SKILL.md) | 从已有材料中核对事实，形成有据可查的正式稿件。 |
+| [撰写党员学习笔记](skills/party-member-study-notes-cn/SKILL.md) | 根据学习材料和已确认的个人经历起草心得或组织生活记录。 |
+| [制作毕业生简历](skills/graduate-resume/SKILL.md) | 根据真实经历和目标岗位生成多种版式的简历 PDF。 |
+| [开展专题深度调研](skills/deep-research/SKILL.md) | 查找和核验来源，梳理证据，为复杂决策提供依据。 |
+| [组装职业技能等级认定试卷包](skills/vocational-exam-package/SKILL.md) | 将理论卷、实操卷、答案和评分材料按统一套号整理成套。 |
 
 ## 交给你的 AI 助手
 
