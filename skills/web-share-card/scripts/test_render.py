@@ -42,6 +42,23 @@ class CardTests(unittest.TestCase):
         self.assertEqual(int(current.get('height')) - int(ElementTree.fromstring(old).get('height')), 56)
         self.assertFalse((self.output.parent / '.work').exists())
 
+    def test_mixed_type_measurement(self):
+        self.data['description'] = '教学 AI'
+        self.data['highlights'] = [{'label': 'AI', 'text': 'Windows Linux'}]
+        calls = []
+
+        def measure(text, weight):
+            calls.append((text, weight))
+            return len(text) * (50 if weight == 700 else 45)
+
+        root = ElementTree.fromstring(render.render(self.data, measure=measure))
+        nodes = {node.text: node for node in root.findall('.//{*}text')}
+        self.assertIn(('教学 AI', 700), calls)
+        self.assertEqual(nodes['教学 AI'].get('font-weight'), '700')
+        self.assertEqual(nodes['Windows Linux'].get('font-weight'), '400')
+        self.assertEqual(float(nodes['Windows Linux'].get('x')), 273)
+        self.assertEqual(nodes['Mrered Cio'].get('font-size'), '34')
+
     def test_unknown_and_symlink(self):
         self.output.parent.mkdir()
         unknown = self.output.parent / 'other'

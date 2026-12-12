@@ -22,5 +22,6 @@ description: 用户要求“生分享卡片”“生成分享卡片”或把网�
 
 - Codex、Claude Code、Gemini CLI、OpenCode 使用宿主网页读取、终端 Python 3 和图片交付能力，自动发现失败时显式读本入口。
 - OpenClaw 和 Hermes Agent 安装时确认完整技能目录可读、Python 3 可执行、宿主允许读取公开链接及向当前对话交付附件。
+- Hermes 交付 PNG 时在原命令后加 `--hermes-png <独立临时目录>/share-card.png`，发送该 PNG。此选项使用本机 Pillow、Typst 和用户字体目录 `~/.local/share/fonts/presto-document-skill-fonts/` 下的 `SFNS.ttf` 与 `NotoSansMonoCJKsc-{Regular,Bold}.otf`，直接按字体文件排版。缺少依赖时报告具体缺项。核对首行中英文粗体、正文常规字重和页脚后交付。
 - DeepSeek Harness（DSH）把完整目录放在直接扫描的技能根中，按 `web-share-card` 加载。
 - HarmonyOS（DSHM）沿用 DSH 加载方式，使用终端 `python3`，沙箱成品通过 `publish` 交付。设备侧图片渲染和附件交付尚未实机验证。
