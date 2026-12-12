@@ -180,3 +180,7 @@ References:
 ## 技能同步升级
 
 `presto-toolchain-and-upgrade` 在七种 runtime 中使用相同 CLI；按私有配置登记目录和传输方式，不修改 runtime 启用策略。各设备独立需要 Python 3.9+、Git 和仓库读写凭据，互不依赖其他设备。Hermes 只读技能挂载由 NAS 同宿主本地服务更新；普通容器进程仅访问本地socket，不接触服务凭据。macOS/Linux 的接入核验不能替代 Windows 或各 runtime 的实机发现验收。
+
+## 网页分享卡片
+
+[web-share-card](../skills/web-share-card/SKILL.md) 依赖 Python 3.9+ 标准库和中文字体，整目录安装。网页读取、图片解码、可选 PNG 转换和对话附件发送由宿主提供，按环境核验。HarmonyOS 设备尚待实测。

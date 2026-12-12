@@ -4,6 +4,7 @@ Canonical skills live here.
 
 Current skills:
 
+- [web-share-card](web-share-card/SKILL.md)：将网页链接生成可在聊天中分享的预览图片。
 - [presto-toolchain-and-upgrade](presto-toolchain-and-upgrade/SKILL.md)
 - [student-certificate](student-certificate/SKILL.md)
 - [deep-research](deep-research/SKILL.md)：跨领域专题调研、证据核验和复杂决策。
