@@ -1,0 +1,75 @@
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+from xml.etree import ElementTree
+
+import delivery
+import render
+
+
+class CardTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.base = Path(temp.name).resolve()
+        self.output = self.base / 'card' / delivery.NAME
+        self.data = {'url': 'https://example.org', 'description': '教学 & 研究',
+                     'highlights': [{'label': '工具', 'text': '课程资料'}]}
+
+    def run_cli(self, success=True):
+        source = self.base / 'input.json'
+        source.write_text(json.dumps(self.data))
+        result = subprocess.run([sys.executable, '-B', render.__file__, source, self.output],
+                                capture_output=True)
+        self.assertEqual(result.returncode == 0, success, result.stderr)
+
+    def test_revision_and_layout(self):
+        self.run_cli()
+        old = self.output.read_bytes()
+        stamp = self.output.stat().st_mtime_ns
+        self.run_cli()
+        self.assertEqual(stamp, self.output.stat().st_mtime_ns)
+        self.assertFalse((self.output.parent / 'history').exists())
+        self.data['highlights'][0]['text'] = '教' * 24
+        self.run_cli()
+        self.assertEqual((self.output.parent / 'history/001' / delivery.NAME).read_bytes(), old)
+        current = ElementTree.parse(self.output).getroot()
+        self.assertEqual(current.get('width'), '912')
+        self.assertEqual(int(current.get('height')) - int(ElementTree.fromstring(old).get('height')), 56)
+        self.assertFalse((self.output.parent / '.work').exists())
+
+    def test_unknown_and_symlink(self):
+        self.output.parent.mkdir()
+        unknown = self.output.parent / 'other'
+        unknown.touch()
+        self.run_cli(False)
+        unknown.unlink()
+        self.output.symlink_to(unknown)
+        self.run_cli(False)
+        self.assertFalse(unknown.exists())
+
+    def test_rollback(self):
+        self.run_cli()
+        old = self.output.read_bytes()
+        validate = delivery.validate
+
+        def fail_after_replace(path):
+            if path == self.output and path.read_bytes() != old:
+                raise OSError('postflight error')
+            return validate(path)
+
+        with patch.object(delivery, 'validate', fail_after_replace), self.assertRaises(OSError):
+            delivery.publish(self.output.parent, old + b'\n')
+        self.assertEqual(self.output.read_bytes(), old)
+        self.assertEqual(list(self.output.parent.iterdir()), [self.output])
+
+    def test_invalid_inputs(self):
+        for fields in [{'url': 'file:///a'}, {'description': ''}, {'domain': 'wrong.org'}]:
+            with self.assertRaises(ValueError):
+                render.render({**self.data, **fields})
+        with self.assertRaises(ValueError):
+            render.render(self.data, b'bad')
