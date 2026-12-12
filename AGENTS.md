@@ -8,6 +8,10 @@
 
 本仓库用于沉淀可跨多类 AI agent 使用的技能。核心策略是：一个 canonical `SKILL.md` 作为语义源文件，再用 runtime adapter 说明 Codex、Claude Code、Gemini CLI、OpenCode、OpenClaw、Hermes Agent、DeepSeek Harness（DSH）的差异。
 
+## 使用和安装技能
+
+按任务意图从 [技能索引](skills/README.md) 定位技能，读取该技能的 `SKILL.md`，再按入口读取支持文件。安装、验证、安全和交付流程见 [Agent 使用与技能维护指南](docs/agent-guide.md)，运行环境差异见 [兼容性矩阵](docs/compatibility-matrix.md)。
+
 ## Editing Rules
 
 - 优先保持文档和模板简洁、可复制、可审阅。

@@ -103,6 +103,7 @@
 | `school-pptx` | 部分验证 | Python 3 + python-pptx/Pillow/lxml；`doctor`/`inspect`/`check`/`preview` 已验证；完整课件制作与 PowerPoint/WPS UAT 未覆盖 |
 | `graduate-resume` | 已实机验证（含回退） | Python 3 + PyYAML/Pillow + pypdfium2；`validate`/`plan`/`render` 三主题、照片 PDF、PDF 物理门、视觉密度审计、合成头像与 8 款参考样式已验证；`verify` 因发布前提/人工 UAT 证据缺失按契约失败 |
 | `student-certificate` | 已实机验证 | Python 3 + python-docx + Typst；虚构样例 DOCX/PDF 已验证 |
+| `deep-research` | 未实机验证 | 无技能内置脚本，依赖宿主的检索与文件读取能力，尚未执行端到端调研 |
 | `course-handout` | 部分验证 | 依赖 `gongwen` 的已验证渲染链；讲义端到端未单独跑固定 fixture |
 | `professional-research-report` | 部分验证 | 标准库 DOCX 审计可运行；python-docx 可用；完整 DOCX/PDF 生成未端到端验证，Matplotlib 缺失 |
 | `party-member-study-notes-cn` | 文档级验证 | 无脚本依赖；PDF 优先走已验证的 `gongwen` |
