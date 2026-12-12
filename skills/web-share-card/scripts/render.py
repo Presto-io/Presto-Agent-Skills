@@ -40,18 +40,24 @@ def text_width(value):
     )
 
 
-def highlight_lines(prefix, content, width):
+def highlight_lines(prefix, content, width, measure=None, weight=400):
+    def fits(value):
+        if measure is None:
+            return text_width(value) * 38 / 28 <= width
+        split = len(prefix) if not result else 0
+        return measure(value[:split], 700) + measure(value[split:], weight) <= width
+
     # Keep Latin words intact and allow wrapping between CJK characters.
     tokens = re.findall(r"[A-Za-z0-9]+(?:[-.][A-Za-z0-9]+)*|.", " ".join(content.split()))
     result = []
     line = prefix
     for token in tokens:
-        if line and text_width(line + token) > width:
+        if line and not fits(line + token):
             result.append(line.rstrip())
             line = ""
-        if text_width(token) > width:
+        if not fits(token):
             for char in token:
-                if text_width(line + char) > width:
+                if not fits(line + char):
                     result.append(line)
                     line = ""
                 line += char
@@ -62,7 +68,7 @@ def highlight_lines(prefix, content, width):
     return result
 
 
-def render(fields, image=None):
+def render(fields, image=None, *, measure=None):
     url = urlsplit(fields["url"])
     if url.scheme not in ("http", "https") or not url.hostname or url.username is not None:
         raise ValueError("Expected an HTTP(S) URL without user credentials")
@@ -75,7 +81,7 @@ def render(fields, image=None):
     description = " ".join(fields["description"].split())
     if not description:
         raise ValueError("Expected a one-sentence description")
-    summary = highlight_lines("", description, (861 - 51) * 28 / 38)
+    summary = highlight_lines("", description, 861 - 51, measure, 700)
     highlights = fields.get("highlights", [])
     if not isinstance(highlights, list) or len(highlights) > 4:
         raise ValueError("Expected up to four highlight objects")
@@ -143,7 +149,7 @@ def render(fields, image=None):
             item.get("icon", "document"),
         )
         path = icons.get(icon, icons["document"])
-        row = highlight_lines(prefix, content, (861 - 123) * 28 / 38)
+        row = highlight_lines(prefix, content, 861 - 123, measure)
         if not row:
             continue
         labels.append(f'<path d="{path}" transform="translate(44 {y-35}) scale(2)" fill="none" stroke="#b4b4b4" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>')
@@ -158,7 +164,7 @@ def render(fields, image=None):
                     f'{label(bold, 123, baseline, 38, "#151922", 700)}</g>'
                 )
             if body:
-                advance = text_width(bold) * 38 / 28
+                advance = measure(bold, 700) if measure else text_width(bold) * 38 / 28
                 labels.append(label(body, 123 + advance, baseline, 38, "#151922"))
         y += line_height * len(row) + 16
 
@@ -184,20 +190,31 @@ def main():
     parser.add_argument("input", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--image", type=Path, help="Local PNG or JPEG header image")
+    parser.add_argument('--hermes-png', type=Path, help='New PNG path outside the SVG delivery folder')
     args = parser.parse_args()
     image = None
     if args.image:
         with args.image.open("rb") as source:
             image = source.read(5_000_001)
-    card = render(json.loads(args.input.read_text(encoding="utf-8")), image)
+    measure = None
+    if args.hermes_png:
+        from hermes_png import measure, rasterize
+        if args.output.parent.resolve() in args.hermes_png.resolve().parents:
+            parser.error('Choose a PNG path outside the SVG delivery folder')
+    card = render(json.loads(args.input.read_text(encoding="utf-8")), image, measure=measure)
     from delivery import NAME, publish
+    if args.hermes_png:
+        png = rasterize(card)
     if args.output.name == NAME:
         publish(args.output.parent, card.encode('utf-8'))
-        return
-    # Legacy callers may export a single preview to a fresh scratch path.
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    with args.output.open("x", encoding="utf-8") as output:
-        output.write(card)
+    else:
+        # Legacy callers may export a single preview to a fresh scratch path.
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        with args.output.open('x', encoding='utf-8') as output:
+            output.write(card)
+    if args.hermes_png:
+        with args.hermes_png.open('xb') as output:
+            png.save(output, format='PNG')
 
 
 if __name__ == "__main__":
