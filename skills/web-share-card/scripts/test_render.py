@@ -59,6 +59,25 @@ class CardTests(unittest.TestCase):
         self.assertEqual(float(nodes['Windows Linux'].get('x')), 273)
         self.assertEqual(nodes['Mrered Cio'].get('font-size'), '34')
 
+    def test_hermes_png_overwrites_existing_preview(self):
+        source = self.base / 'input.json'
+        source.write_text(json.dumps(self.data))
+        png = self.base / 'preview.png'
+        png.write_bytes(b'old')
+
+        class FakePng:
+            def save(self, output, format):
+                output.write(b'new')
+
+        with patch.object(sys, 'argv', [str(render.__file__), str(source), str(self.output), '--hermes-png', str(png)]):
+            with patch.dict(sys.modules, {'hermes_png': type('HermesPng', (), {
+                'measure': staticmethod(lambda text, weight: len(text) * 20),
+                'rasterize': staticmethod(lambda card: FakePng()),
+            })}):
+                render.main()
+
+        self.assertEqual(png.read_bytes(), b'new')
+
     def test_unknown_and_symlink(self):
         self.output.parent.mkdir()
         unknown = self.output.parent / 'other'

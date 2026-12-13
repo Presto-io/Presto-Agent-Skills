@@ -213,7 +213,8 @@ def main():
         with args.output.open('x', encoding='utf-8') as output:
             output.write(card)
     if args.hermes_png:
-        with args.hermes_png.open('xb') as output:
+        args.hermes_png.parent.mkdir(parents=True, exist_ok=True)
+        with args.hermes_png.open('wb') as output:
             png.save(output, format='PNG')
 
 
