@@ -4,9 +4,18 @@ description: 将全国大学生职业规划大赛成长赛道或就业赛道的�
 metadata:
   short-description: 职规赛 PPT 原料、样式与 Banana Slides 生成
   series: zhigui
+  dependencies:
+    - banana-slides-ppt
 ---
 
 # 职规赛 PPT 生成
+
+## 依赖
+
+本技能显式依赖 `banana-slides-ppt`。安装时保留两个完整技能目录，先读取
+`banana-slides-ppt/SKILL.md` 及其 runtime 入口，再执行本技能的内容提取和提示词流程。
+依赖缺失时仍可交付逐页 Markdown 和 Banana 提示词，但不能声称已完成 Banana Slides
+生成或 PPTX 导出。
 
 每位选手使用独立目录，含「PPT原料.md」「Banana生成提示词.md」以及成功导出的个人 PPTX。多个版本以来源、日期和参赛用途识别。按用户指定版本优先，资料冲突写入本人原料。保留源文件。批量运行时每人独立输入、项目 ID、任务记录及输出路径。
 

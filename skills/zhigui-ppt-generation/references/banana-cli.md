@@ -1,6 +1,8 @@
 # Banana CLI 适配
 
-以 [官方中文 CLI 文档](https://docs.bananaslides.online/zh/cli)和当前安装版本的 `--help` 为准。2026 年 12 月核对的命令入口为 `banana-cli`。用户已配置的连接按 CLI 自身优先级读取，命令行参数 > `BANANA_CLI_*` > `~/.config/banana-slides/cli.toml` > 默认值。默认后端 `http://localhost:5011`。访问码使用现有环境变量或配置传递。
+以 [官方中文 CLI 文档](https://docs.bananaslides.online/zh/cli)、`banana-slides-ppt/SKILL.md` 和当前安装版本的 `--help` 为准。6800 运行时的入口、后端地址、访问码和输出权限由 `banana-slides-ppt` 技能负责。用户已配置的连接按 CLI 自身优先级读取，命令行参数 > `BANANA_CLI_*` > `~/.config/banana-slides/cli.toml` > 默认值。访问码使用现有环境变量或配置传递。
+
+不要在本技能内复制 Banana CLI wrapper，也不要假设当前 6800 的网页容器或其他 PDF 容器提供相同 API。依赖技能缺失、后端不可达或 CLI 未安装时，保留提示词并报告实际状态。
 
 ## 检测
 
