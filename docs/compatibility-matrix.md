@@ -39,6 +39,8 @@
 
 ## Covered Skill Dependencies
 
+`zhigui-ppt-generation` 显式依赖 `banana-slides-ppt`。安装职规赛 PPT 生成技能时，须同时安装完整的 Banana Slides 技能目录；依赖缺失时只能交付 Markdown 和提示词，不能宣称已完成 PPTX 生成或导出。
+
 当前矩阵只为以下六个写文件技能声明 clean-delivery coverage。所有技能必须整体安装；public script 的精确命令以 owning `SKILL.md` 为准。
 
 | Skill | External command/package boundary | Current and evidence boundary |
