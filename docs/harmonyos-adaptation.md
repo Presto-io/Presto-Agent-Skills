@@ -104,6 +104,8 @@
 | `graduate-resume` | 已实机验证（含回退） | Python 3 + PyYAML/Pillow + pypdfium2；`validate`/`plan`/`render` 三主题、照片 PDF、PDF 物理门、视觉密度审计、合成头像与 8 款参考样式已验证；`verify` 因发布前提/人工 UAT 证据缺失按契约失败 |
 | `student-certificate` | 已实机验证 | Python 3 + python-docx + Typst；虚构样例 DOCX/PDF 已验证 |
 | `web-share-card` | 未实机验证 | 离线 SVG 渲染仅需 Python 3 标准库，宿主网页读取与图片交付待验证 |
+| `zhigui-ppt-content-review` | 文档级适配 | 使用宿主文件读取与媒体提取能力，附件覆盖按当前环境核验。 |
+| `zhigui-ppt-generation` | 部分验证 | 终端 Python 3 标准库 PPTX 文字提取及逐人 Markdown 提示词交付已验证，Banana CLI 连接与 PPTX 导出待实机验证。 |
 | `deep-research` | 未实机验证 | 无技能内置脚本，依赖宿主的检索与文件读取能力，尚未执行端到端调研 |
 | `course-handout` | 部分验证 | 依赖 `gongwen` 的已验证渲染链；讲义端到端未单独跑固定 fixture |
 | `professional-research-report` | 部分验证 | 标准库 DOCX 审计可运行；python-docx 可用；完整 DOCX/PDF 生成未端到端验证，Matplotlib 缺失 |

@@ -188,3 +188,7 @@ References:
 ## 职规赛内容审阅
 
 [zhigui-ppt-content-review](../skills/zhigui-ppt-content-review/SKILL.md) 整目录安装，使用宿主文件读取、媒体提取及可选检索能力。审阅可直接在对话中交付。各环境的附件解析覆盖和权限按实际能力核验。
+
+## 职规赛 PPT 生成
+
+[zhigui-ppt-generation](../skills/zhigui-ppt-generation/SKILL.md) 整目录安装，按选手保留独立的 Markdown 原料和 Banana Slides 提示词。PPTX 文字提取使用 Python 3 标准库。PPTX 生成依赖配置正确且可连接的 `banana-cli` 与后端，安装时分别核对工具、网络、素材范围和输出写权限。
