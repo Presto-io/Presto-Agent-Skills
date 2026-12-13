@@ -109,3 +109,22 @@ class CardTests(unittest.TestCase):
                 render.render({**self.data, **fields})
         with self.assertRaises(ValueError):
             render.render(self.data, b'bad')
+
+    def test_sentence_punctuation_is_removed(self):
+        fields = {
+            **self.data,
+            'description': '一句总结。',
+            'highlights': [{'label': '功能：', 'text': '支持预览。'}],
+        }
+        svg = render.render(fields)
+        self.assertNotIn('一句总结。', svg)
+        self.assertNotIn('支持预览。', svg)
+        self.assertIn('一句总结', svg)
+        self.assertIn('支持预览', svg)
+
+    def test_wrapped_lines_do_not_start_with_punctuation(self):
+        value = '标签：' + '甲' * 22 + '，乙' * 4 + '。'
+        rows = render.highlight_lines('', value, 861 - 123)
+        self.assertGreater(len(rows), 1)
+        self.assertTrue(all(not render.is_punctuation(row[0]) for row in rows if row))
+        self.assertFalse(any(row.startswith(('，', '。', ',', '.', '：', ':')) for row in rows))
