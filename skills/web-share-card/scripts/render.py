@@ -9,6 +9,19 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 
+TRAILING_PUNCTUATION = "。．.!！?？；;"
+
+
+def clean_text(value):
+    """Normalize card copy and remove sentence punctuation at the end."""
+    cleaned = " ".join(str(value).split()).strip()
+    return cleaned.rstrip(TRAILING_PUNCTUATION).rstrip()
+
+
+def is_punctuation(value):
+    return bool(value) and all(unicodedata.category(char).startswith("P") for char in value)
+
+
 def lines(value, budget, limit):
     result = []
     line = ""
@@ -53,6 +66,11 @@ def highlight_lines(prefix, content, width, measure=None, weight=400):
     line = prefix
     for token in tokens:
         if line and not fits(line + token):
+            if is_punctuation(token) and line.strip():
+                line += token
+                result.append(line.rstrip())
+                line = ""
+                continue
             result.append(line.rstrip())
             line = ""
         if not fits(token):
@@ -65,7 +83,11 @@ def highlight_lines(prefix, content, width, measure=None, weight=400):
             line += token
     if line:
         result.append(line.rstrip())
-    return result
+    for index in range(1, len(result)):
+        if result[index] and is_punctuation(result[index][0]):
+            result[index - 1] += result[index][0]
+            result[index] = result[index][1:].lstrip()
+    return [value for value in result if value]
 
 
 def render(fields, image=None, *, measure=None):
@@ -78,7 +100,7 @@ def render(fields, image=None, *, measure=None):
         raise ValueError("Display domain must match the page host")
     if not isinstance(fields.get("description"), str):
         raise ValueError("Expected a text description")
-    description = " ".join(fields["description"].split())
+    description = clean_text(fields["description"])
     if not description:
         raise ValueError("Expected a one-sentence description")
     summary = highlight_lines("", description, 861 - 51, measure, 700)
@@ -140,8 +162,8 @@ def render(fields, image=None, *, measure=None):
     for item in highlights:
         if not isinstance(item, dict) or not isinstance(item.get("text"), str) or not item["text"].strip():
             raise ValueError("Each highlight needs non-empty text")
-        heading = " ".join(str(item.get("label", "")).split())
-        content = " ".join(str(item["text"]).split())
+        heading = clean_text(item.get("label", ""))
+        content = clean_text(item["text"])
         prefix = heading + "：" if heading else ""
         icon = next(
             (key for value in (heading, content) for key, words in categories
@@ -213,7 +235,8 @@ def main():
         with args.output.open('x', encoding='utf-8') as output:
             output.write(card)
     if args.hermes_png:
-        with args.hermes_png.open('xb') as output:
+        args.hermes_png.parent.mkdir(parents=True, exist_ok=True)
+        with args.hermes_png.open('wb') as output:
             png.save(output, format='PNG')
 
 

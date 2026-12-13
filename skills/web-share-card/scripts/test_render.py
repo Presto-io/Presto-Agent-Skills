@@ -59,6 +59,25 @@ class CardTests(unittest.TestCase):
         self.assertEqual(float(nodes['Windows Linux'].get('x')), 273)
         self.assertEqual(nodes['Mrered Cio'].get('font-size'), '34')
 
+    def test_hermes_png_overwrites_existing_preview(self):
+        source = self.base / 'input.json'
+        source.write_text(json.dumps(self.data))
+        png = self.base / 'preview.png'
+        png.write_bytes(b'old')
+
+        class FakePng:
+            def save(self, output, format):
+                output.write(b'new')
+
+        with patch.object(sys, 'argv', [str(render.__file__), str(source), str(self.output), '--hermes-png', str(png)]):
+            with patch.dict(sys.modules, {'hermes_png': type('HermesPng', (), {
+                'measure': staticmethod(lambda text, weight: len(text) * 20),
+                'rasterize': staticmethod(lambda card: FakePng()),
+            })}):
+                render.main()
+
+        self.assertEqual(png.read_bytes(), b'new')
+
     def test_unknown_and_symlink(self):
         self.output.parent.mkdir()
         unknown = self.output.parent / 'other'
@@ -90,3 +109,22 @@ class CardTests(unittest.TestCase):
                 render.render({**self.data, **fields})
         with self.assertRaises(ValueError):
             render.render(self.data, b'bad')
+
+    def test_sentence_punctuation_is_removed(self):
+        fields = {
+            **self.data,
+            'description': '一句总结。',
+            'highlights': [{'label': '功能：', 'text': '支持预览。'}],
+        }
+        svg = render.render(fields)
+        self.assertNotIn('一句总结。', svg)
+        self.assertNotIn('支持预览。', svg)
+        self.assertIn('一句总结', svg)
+        self.assertIn('支持预览', svg)
+
+    def test_wrapped_lines_do_not_start_with_punctuation(self):
+        value = '标签：' + '甲' * 22 + '，乙' * 4 + '。'
+        rows = render.highlight_lines('', value, 861 - 123)
+        self.assertGreater(len(rows), 1)
+        self.assertTrue(all(not render.is_punctuation(row[0]) for row in rows if row))
+        self.assertFalse(any(row.startswith(('，', '。', ',', '.', '：', ':')) for row in rows))
