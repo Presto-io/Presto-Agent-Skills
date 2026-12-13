@@ -1,5 +1,7 @@
 """Optional Hermes PNG export using the installed macOS and CJK font files."""
+import os
 import re
+import shutil
 import subprocess
 import tempfile
 from functools import lru_cache
@@ -10,15 +12,26 @@ from PIL import Image, ImageDraw, ImageFont
 
 
 SCALE = 3
-FONT_DIR = Path.home() / '.local/share/fonts/presto-document-skill-fonts'
+FONT_DIR = Path(os.environ.get(
+    'PRESTO_DOCUMENT_FONT_DIR',
+    '/opt/data/.local/share/fonts/presto-document-skill-fonts',
+))
+TYPST = Path(shutil.which('typst') or '/opt/data/.bin/typst')
+LATIN_FONT = FONT_DIR / 'SFNS.ttf'
+CJK_FONT = FONT_DIR / 'STHEITI.ttf'
+
+
+def require_file(path):
+    if not path.is_file():
+        raise RuntimeError(f'Hermes share-card font is missing: {path}')
+    return path
 
 
 @lru_cache(maxsize=12)
 def face(latin, size, weight):
     if not latin:
-        style = 'Bold' if weight >= 700 else 'Regular'
-        return ImageFont.truetype(str(FONT_DIR / f'NotoSansMonoCJKsc-{style}.otf'), size * SCALE)
-    font = ImageFont.truetype(str(FONT_DIR / 'SFNS.ttf'), size * SCALE)
+        return ImageFont.truetype(str(require_file(CJK_FONT)), size * SCALE)
+    font = ImageFont.truetype(str(require_file(LATIN_FONT)), size * SCALE)
     # Match the text optical cut even when rendering at triple resolution.
     settings = {b'Optical Size': 19, b'Weight': {400: 500, 600: 550, 700: 760}[weight]}
     axes = font.get_variation_axes()
@@ -30,6 +43,12 @@ def runs(value, size, weight):
     for part in re.findall(r'[ -~À-ɏ]+|[^ -~À-ɏ]+', value):
         latin = part[0].isascii() or 'À' <= part[0] <= 'ɏ'
         yield part, face(latin, size, weight)
+
+
+def stroke_width(latin, size, weight):
+    if latin or weight < 700:
+        return 0
+    return max(1, round(size * SCALE / 48))
 
 
 def measure(value, weight, size=38):
@@ -53,7 +72,7 @@ def rasterize(svg):
         (path / 'art.typ').write_text(
             f'#set page(width:{width * .75}pt,height:{height * .75}pt,margin:0pt)\n'
             '#image("art.svg",width:100%)', encoding='utf-8')
-        subprocess.run(['typst', 'compile', '--ppi', '96', 'art.typ', 'art.png'], cwd=path, check=True)
+        subprocess.run([str(require_file(TYPST)), 'compile', '--ppi', '96', 'art.typ', 'art.png'], cwd=path, check=True)
         with Image.open(path / 'art.png') as image:
             art = image.convert('RGBA')
     layer = Image.new('RGBA', (width * SCALE, height * SCALE))
@@ -65,7 +84,17 @@ def rasterize(svg):
         if node.get('text-anchor') == 'end':
             x -= measure(text, weight, size)
         for part, font in runs(text, size, weight):
-            draw.text((x * SCALE, y * SCALE), part, font=font, anchor='ls', fill=node.get('fill'))
+            latin = part[0].isascii() or 'À' <= part[0] <= 'ɏ'
+            thickness = stroke_width(latin, size, weight)
+            draw.text(
+                (x * SCALE, y * SCALE),
+                part,
+                font=font,
+                anchor='ls',
+                fill=node.get('fill'),
+                stroke_width=thickness,
+                stroke_fill=node.get('fill'),
+            )
             x += font.getlength(part) / SCALE
     art.alpha_composite(layer.resize(art.size, Image.Resampling.LANCZOS))
     return art.convert('RGB')
