@@ -14,6 +14,7 @@ Presto Agent Skills 是一套给 AI 助手用的技能，帮助教师和办公�
 | [撰写工作总结和述职报告](skills/evidence-backed-work-summary/SKILL.md) | 从已有材料中核对事实，形成有据可查的正式稿件。 |
 | [撰写党员学习笔记](skills/party-member-study-notes-cn/SKILL.md) | 根据学习材料和已确认的个人经历起草心得或组织生活记录。 |
 | [制作毕业生简历](skills/graduate-resume/SKILL.md) | 根据真实经历和目标岗位生成多种版式的简历 PDF。 |
+| [审阅职规赛参赛内容](skills/zhigui-ppt-content-review/SKILL.md) | 从 PPT、讲稿等材料定位内容与证据缺口，给出可执行改法。 |
 | [开展专题深度调研](skills/deep-research/SKILL.md) | 查找和核验来源，梳理证据，为复杂决策提供依据。 |
 | [组装职业技能等级认定试卷包](skills/vocational-exam-package/SKILL.md) | 将理论卷、实操卷、答案和评分材料按统一套号整理成套。 |
 

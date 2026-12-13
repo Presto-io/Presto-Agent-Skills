@@ -184,3 +184,7 @@ References:
 ## 网页分享卡片
 
 [web-share-card](../skills/web-share-card/SKILL.md) 依赖 Python 3.9+ 标准库和中文字体，整目录安装。网页读取、图片解码、可选 PNG 转换和对话附件发送由宿主提供，按环境核验。HarmonyOS 设备尚待实测。
+
+## 职规赛内容审阅
+
+[zhigui-ppt-content-review](../skills/zhigui-ppt-content-review/SKILL.md) 整目录安装，使用宿主文件读取、媒体提取及可选检索能力。审阅可直接在对话中交付。各环境的附件解析覆盖和权限按实际能力核验。

@@ -4,6 +4,7 @@ Canonical skills live here.
 
 Current skills:
 
+- [zhigui-ppt-content-review](zhigui-ppt-content-review/SKILL.md)：按适用赛制审阅成长、就业赛道的参赛展示内容，接受 PPT、提纲、讲稿及其他可读取材料。
 - [web-share-card](web-share-card/SKILL.md)：将网页链接生成可在聊天中分享的预览图片。
 - [presto-toolchain-and-upgrade](presto-toolchain-and-upgrade/SKILL.md)
 - [student-certificate](student-certificate/SKILL.md)
