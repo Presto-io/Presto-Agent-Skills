@@ -17,6 +17,7 @@ Presto Agent Skills 是一套给 AI 助手用的技能，帮助教师和办公�
 | [审阅职规赛参赛内容](skills/zhigui-ppt-content-review/SKILL.md) | 从 PPT、讲稿等材料定位内容与证据缺口，给出可执行改法。 |
 | [打磨职规赛展示 PPT](skills/zhigui-ppt-generation/SKILL.md) | 提取逐页 Markdown，按选手匹配 [30 套样式](skills/zhigui-ppt-generation/references/styles/index.md) 与专属封面，生成独立提示词或通过 Banana CLI 导出 PPTX。 |
 | [开展专题深度调研](skills/deep-research/SKILL.md) | 查找和核验来源，梳理证据，为复杂决策提供依据。 |
+| [准备辩论赛](skills/debate-matrial-research/SKILL.md) | 核验证据，推演正反双方攻防，按辩位准备训练材料。 |
 | [组装职业技能等级认定试卷包](skills/vocational-exam-package/SKILL.md) | 将理论卷、实操卷、答案和评分材料按统一套号整理成套。 |
 
 ## 交给你的 AI 助手

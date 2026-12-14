@@ -12,6 +12,7 @@ Current skills:
 - [presto-toolchain-and-upgrade](presto-toolchain-and-upgrade/SKILL.md)
 - [student-certificate](student-certificate/SKILL.md)
 - [deep-research](deep-research/SKILL.md)：跨领域专题调研、证据核验和复杂决策。
+- [debate-matrial-research](debate-matrial-research/SKILL.md) · 核验备赛证据，推演正反双方攻防，按辩位整理训练资料，按需复用 `gongwen` 生成公文 PDF。
 - [evidence-backed-work-summary](evidence-backed-work-summary/SKILL.md): 教师总结与岗位述职，核验来源并续接相关附件；正式 PDF 依赖 `gongwen`，保留 UWS 环境适配，不提供后台监控。
 - [professional-research-report](professional-research-report/SKILL.md)：专业申报调研/设置可行性报告，以人才需求、供给问题及本校条件形成四章论证；继承原 Word 格式，保留可追溯取证、图外标题备注和独立来源账本。内容、DOCX 格式与全页视觉分别复核，未纳入自动发布覆盖。
 
