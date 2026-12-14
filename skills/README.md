@@ -5,7 +5,7 @@ Canonical skills live here.
 Current skills:
 
 - [zhigui-ppt-content-review](zhigui-ppt-content-review/SKILL.md)：按适用赛制审阅成长、就业赛道的参赛展示内容，接受 PPT、提纲、讲稿及其他可读取材料。
-- [zhigui-ppt-generation](zhigui-ppt-generation/SKILL.md) · 提取职规赛 PPT 原料，打磨逐页内容，匹配内置样式。每位选手独立交付 Markdown 与提示词，Banana CLI 可用时导出 PPTX。
+- [zhigui-ppt-generation](zhigui-ppt-generation/SKILL.md) · 提取职规赛 PPT 原料，打磨逐页内容，匹配 [30 套内置样式](zhigui-ppt-generation/references/styles/index.md) 与专属封面。每位选手独立交付 Markdown 与提示词，Banana CLI 可用时导出 PPTX。
 - [banana-slides-ppt](banana-slides-ppt/SKILL.md)：通过官方 `banana-cli` 控制 6800 上的 Banana Slides 服务。
 - [web-share-card](web-share-card/SKILL.md)：将网页链接生成可在聊天中分享的预览图片。
 - [presto-toolchain-and-upgrade](presto-toolchain-and-upgrade/SKILL.md)
