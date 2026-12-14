@@ -4,6 +4,8 @@ Canonical skills live here.
 
 Current skills:
 
+- [md-typ-pdf-skill-creator](md-typ-pdf-skill-creator/SKILL.md)：创建或改造垂直 Markdown → Typst → PDF 技能，附四阶段验收模板和独立开馆检查单示例。
+
 - [zhigui-ppt-content-review](zhigui-ppt-content-review/SKILL.md)：按适用赛制审阅成长、就业赛道的参赛展示内容，接受 PPT、提纲、讲稿及其他可读取材料。
 - [zhigui-ppt-generation](zhigui-ppt-generation/SKILL.md) · 提取职规赛 PPT 原料，打磨逐页内容，匹配 [30 套内置样式](zhigui-ppt-generation/references/styles/index.md) 与专属封面。每位选手独立交付 Markdown 与提示词，Banana CLI 可用时导出 PPTX。
 - [zhigui-speech-cooaching](zhigui-speech-cooaching/SKILL.md) · 结合成长或就业赛道与个人 PPT 指导限时陈述、评委提问或综合面试，以及第三环节回应。复用 gongwen 交付个人 PDF。

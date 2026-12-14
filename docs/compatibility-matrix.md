@@ -58,6 +58,10 @@
 
 ## Runtime Notes
 
+### Markdown → Typst → PDF 技能构建器
+
+`md-typ-pdf-skill-creator` 以 canonical 指令指导创建文档技能。示例依赖本地 Python 3 和 Typst，可选用 `pdfinfo`、`pdftotext` 核验 PDF。当前已运行示例验证，Hermes 等运行时的技能发现与回装待核验。示例仅写入临时测试目录，不属于正式交付发布工具。
+
 ### Party Member Study Notes
 
 - `party-member-study-notes-cn` 是无脚本的内容写作工作流，六种 runtime 均读取同一个 canonical `SKILL.md`；实际发现与输入读取权限仍需安装期核验。

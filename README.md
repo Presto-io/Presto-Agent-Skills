@@ -6,6 +6,7 @@ Presto Agent Skills 是一套给 AI 助手用的技能，帮助教师和办公�
 
 | 任务 | 可以得到什么 |
 | --- | --- |
+| [创建文档生产技能](skills/md-typ-pdf-skill-creator/SKILL.md) | 从 Typst 样张反推 Markdown 结构，再实现转换和 PDF 验收。 |
 | [编写课程讲义](skills/course-handout/SKILL.md) | 把课程资料整理成配图、可打印的讲义 PDF。 |
 | [制作教学设计包](skills/teaching-design-package/SKILL.md) | 整合授课进度计划和实操教案，按需拆出期末提交材料。 |
 | [整理期末教学材料](skills/end-of-term-teaching-materials/SKILL.md) | 汇总期末提交文档和成绩表，生成 PDF 和 Excel 工作簿。 |
