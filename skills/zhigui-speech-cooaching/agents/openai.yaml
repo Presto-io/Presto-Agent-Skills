@@ -1,0 +1,4 @@
+interface:
+  display_name: "职规赛上台演讲策略"
+  short_description: "按成长或就业赛道生成陈述、问答和面试训练指导"
+  default_prompt: "请根据报名赛道、PPT和政策文件生成个人上台演讲策略，并通过 gongwen 输出 PDF。"
