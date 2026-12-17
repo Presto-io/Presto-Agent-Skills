@@ -17,7 +17,7 @@ DELIVERY_POSSIBLE_NAMES=()
 DELIVERY_SAFE_HELPER="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/gongwen_safe_delivery.py"
 
 delivery_device() {
-  stat -f '%d' "$1" 2>/dev/null || stat -c '%d' "$1"
+  stat -c '%d' "$1" 2>/dev/null || stat -f '%d' "$1"
 }
 
 delivery_validate_output_path() {

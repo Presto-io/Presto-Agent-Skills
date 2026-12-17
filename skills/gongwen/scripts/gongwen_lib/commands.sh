@@ -81,6 +81,8 @@ cmd_render() {
       font_path="$TYPST_FONT_PATH"
     elif [[ -d /opt/data/fonts ]]; then
       font_path="/opt/data/fonts"
+    elif [[ -r /system/fonts/FZFangS-SC.ttf ]]; then
+      font_path="/system/fonts"
     fi
     if [[ -n "$font_path" ]]; then
       "$typst_bin" compile --font-path "$font_path" --root "$input_parent" - "$DELIVERY_CANDIDATE/$DELIVERY_STEM.pdf" < "$DELIVERY_CANDIDATE/$DELIVERY_STEM.typ"

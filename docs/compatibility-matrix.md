@@ -58,6 +58,10 @@
 
 ## Runtime Notes
 
+### 辩论赛上场手册
+
+`debate-manuscript` 当前为原生 Typst 样张阶段。示例使用本地 Python 3、Typst 与思源黑体。已在本机终端验证样张构建，Hermes 等运行时的整包加载和回装待核验。
+
 ### Markdown → Typst → PDF 技能构建器
 
 `md-typ-pdf-skill-creator` 以 canonical 指令指导创建文档技能。示例依赖本地 Python 3 和 Typst，可选用 `pdfinfo`、`pdftotext` 核验 PDF。当前已运行示例验证，Hermes 等运行时的技能发现与回装待核验。示例仅写入临时测试目录，不属于正式交付发布工具。

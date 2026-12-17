@@ -36,9 +36,9 @@ cmp -s "$TMP_DIR/clean/heading.typ" "$TMP_DIR/numbered/heading.typ" || {
   exit 1
 }
 
-grep -Fq '#let FONT_HEI = ("SimHei", "STHeiti", "Heiti SC", "Noto Sans CJK SC", "Source Han Sans SC", "思源黑体", "Microsoft YaHei")' "$TMP_DIR/clean/heading.typ"
+grep -Fq '#let FONT_HEI = ("SimHei", "STHeiti", "Heiti SC", "Noto Sans CJK SC", "Source Han Sans SC", "思源黑体", "Microsoft YaHei", "FZHeiT-SC", "HeiT-SC")' "$TMP_DIR/clean/heading.typ"
 grep -Fq '#let FONT_SONG = ("SimSun", "NSimSun", "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "思源宋体")' "$TMP_DIR/clean/heading.typ"
-grep -Fq '#let FONT_XBS = ("FZXiaoBiaoSong-B05", "FZXiaoBiaoSong-B05S", "FZXiaoBiaoSongS-B-GB", "方正小标宋简体", "方正小标宋_GBK")' "$TMP_DIR/clean/heading.typ"
+grep -Fq '#let FONT_XBS = ("FZXiaoBiaoSong-B05", "FZXiaoBiaoSong-B05S", "FZXiaoBiaoSongS-B-GB", "方正小标宋简体", "方正小标宋_GBK", "FZXiaoBS-SC")' "$TMP_DIR/clean/heading.typ"
 
 "$RENDERER" render \
   --input "$TMP_DIR/title/title.md" \
