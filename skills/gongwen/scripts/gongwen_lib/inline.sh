@@ -39,23 +39,40 @@ render_plain_segment() {
   escape_content "$(convert_punctuation "$s")"
 }
 
+render_link_segment() {
+  local text="$1" match label target before
+  local pattern='\[([^][[:cntrl:]]+)\]\((<(https?://[^<>[:space:][:cntrl:]]+)>|(https?://[^()<>[:space:][:cntrl:]]+))\)'
+  while [[ "$text" =~ $pattern ]]; do
+    match="${BASH_REMATCH[0]}"
+    label="${BASH_REMATCH[1]}"
+    target="${BASH_REMATCH[3]:-${BASH_REMATCH[4]}}"
+    before="${text%%"$match"*}"
+    render_plain_segment "$before"
+    printf '#link("%s")[#underline[' "$(escape_string "$target")"
+    render_plain_segment "$label"
+    printf ']]'
+    text="${text#*"$match"}"
+  done
+  render_plain_segment "$text"
+}
+
 render_inline() {
   local s="$1" before strong
   while [[ "$s" == *"**"* ]]; do
     before="${s%%\*\**}"
     s="${s#*\*\*}"
     if [[ "$s" != *"**"* ]]; then
-      render_plain_segment "$before"
+      render_link_segment "$before"
       printf '**'
-      render_plain_segment "$s"
+      render_link_segment "$s"
       return
     fi
     strong="${s%%\*\**}"
     s="${s#*\*\*}"
-    render_plain_segment "$before"
+    render_link_segment "$before"
     printf '#strong['
-    render_plain_segment "$strong"
+    render_link_segment "$strong"
     printf ']'
   done
-  render_plain_segment "$s"
+  render_link_segment "$s"
 }

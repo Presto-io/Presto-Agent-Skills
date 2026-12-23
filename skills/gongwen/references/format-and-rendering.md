@@ -41,6 +41,7 @@ template: "gongwen"
 
 - 旧式无首行缩进 fenced div 只作为兼容解析保留；新文档使用段末 `{.noindent}` 标记无首行缩进段落。
 - Markdown `**加粗内容**` 表示正文或标题内的行内加粗，渲染和 PDF 导出时应保留为加粗语义。
+- 使用 `[链接文字](https://example.org/page?a=1&b=2#part)` 添加网页链接。PDF 中带下划线的链接文字可点击。链接可用于标题、段落、列表和表格等行内内容。URL 保留原样，含圆括号时使用 `[链接文字](<https://example.org/entry_(2026)>)`。支持 HTTP 和 HTTPS，链接文字使用普通文本，需要加粗时可在整个链接外包 `**`。
 - `{.indent}`、`{.bold}` 表示局部排版属性。
 - `{.br:N}` 表示插入 N 个换行。
 - `{pagebreak}` 或 `{pagebreak:weak}` 表示分页。
