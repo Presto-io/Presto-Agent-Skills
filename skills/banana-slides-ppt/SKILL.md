@@ -3,7 +3,7 @@ name: banana-slides-ppt
 description: 使用 6800 上的 Banana Slides 服务创建、编辑、生成、监控和导出演示文稿；需要直接调用 banana-cli 时使用本技能。
 metadata:
   short-description: 通过 banana-cli 控制 6800 Banana Slides
-  version: "0.1.0"
+  version: "0.2.0"
   portability: canonical
   supported-runtimes:
     - Codex
@@ -106,3 +106,8 @@ write outputs to the authorized task directory.
 | DeepSeek Harness | 整目录放入 `.dsh/skills`、`.agents/skills` 或 `customSkillDirs` 直属层 | 核对工具插件、网络、输入读取和授权输出写入 |
 
 自动发现、wrapper 挂载、访问码配置和后端连通性都必须在目标 runtime 安装期实测，不能仅凭本文件推断。
+
+
+## 沿用原稿样式与混编
+
+改版、学校汇报或需要混合 Banana 与可编辑页面时，先按[原稿改版与混编验收](references/deck-workflows.md)整理逐页任务、提取空白样式和分配页面职责。项目 ID、任务等待和 CLI 导出沿用本技能前述入口。Hermes 正式业务资料如已启用 UWS，按本机私有工作区契约定位来源、续接任务和登记成品。

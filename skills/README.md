@@ -4,6 +4,7 @@ Canonical skills live here.
 
 Current skills:
 
+- [jiaoan-lilun](jiaoan-lilun/SKILL.md)：按学校版式编写理论课教案，校验课时与四列表格，从 Markdown 生成 Typst/PDF。
 - [consumables-list](consumables-list/SKILL.md)：核对课程耗材及用量口径，按六列模板生成可编辑 XLSX。
 - [news-article](news-article/SKILL.md)：核验活动事实，按审阅稿提炼的写法起草、改写或审校校园新闻。
 - [md-typ-pdf-skill-creator](md-typ-pdf-skill-creator/SKILL.md)：创建或改造垂直 Markdown → Typst → PDF 技能，附四阶段验收模板和独立开馆检查单示例。
