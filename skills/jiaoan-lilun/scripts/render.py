@@ -1,5 +1,6 @@
 import argparse
 import json
+import os
 import re
 import subprocess
 import tempfile
@@ -222,10 +223,12 @@ def main():
     parser.add_argument('--weekday', default='待定')
     skill_root = Path(__file__).resolve().parents[2]
     publisher_script = Path('teaching-design-package/scripts/delivery-transaction.js')
-    sibling_publisher = skill_root / publisher_script
-    presto_publisher = skill_root / 'presto' / publisher_script
-    parser.add_argument('--publisher', type=Path,
-                        default=sibling_publisher if sibling_publisher.is_file() else presto_publisher)
+    candidates = [skill_root / publisher_script, skill_root / 'presto' / publisher_script]
+    hermes_home = os.environ.get('HERMES_HOME')
+    if hermes_home:
+        candidates.append(Path(hermes_home) / 'skills' / 'presto' / publisher_script)
+    default_publisher = next((path for path in candidates if path.is_file()), candidates[0])
+    parser.add_argument('--publisher', type=Path, default=default_publisher)
     args = parser.parse_args()
     try:
         plan = parse_markdown(args.source, args.first_period)
