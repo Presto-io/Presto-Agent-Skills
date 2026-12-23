@@ -126,9 +126,9 @@ python3 scripts/verify-harmonyos-adaptation.py --probe
 
 ## 仓库结构
 
-`skills/party-member-study-notes-cn/` 收纳来自 6800 Hermes 的党员学习笔记工作流，并按 canonical 规范整理为材料阅读、事实澄清、中文起草和审阅；默认优先依赖 `gongwen` 交付 PDF，不可用时用已有工具输出普通 PDF，并保留 Markdown 源稿，尚不属于六技能自动干净交付覆盖。
+`skills/party-member-study-notes-cn/` 收纳来自 6800 Hermes 的党员学习笔记工作流，并按 canonical 规范整理为材料阅读、事实澄清、中文起草和审阅；默认优先依赖 `gongwen` 交付 PDF，不可用时用已有工具输出普通 PDF，并保留 Markdown 源稿，尚不属于四技能自动干净交付覆盖。
 
-新增职业技能等级认定工作流：`skills/vocational-practical-exam/` 编制实操卷与评分表并支持逐字模板重构；`skills/vocational-theory-exam/` 编制理论卷及独立答案；`skills/vocational-exam-package/` 显式复用前两者组织完整试卷包。三个入口遵循 Markdown-first 和候选交付契约；当前提供 agent 工作流及实操只读审计工具，尚未提供自动 renderer/publisher，不计入既有六技能自动干净交付回归覆盖。
+新增职业技能等级认定工作流：`skills/vocational-practical-exam/` 编制实操卷与评分表并支持逐字模板重构；`skills/vocational-theory-exam/` 编制理论卷及独立答案；`skills/vocational-exam-package/` 显式复用前两者组织完整试卷包。三个入口遵循 Markdown-first 和候选交付契约；当前提供 agent 工作流及实操只读审计工具，尚未提供自动 renderer/publisher，不计入既有四技能自动干净交付回归覆盖。
 
 ```text
 .
@@ -219,6 +219,13 @@ python3 scripts/verify-harmonyos-adaptation.py --probe
 - `test/1.11/scheduling-contract/`：Phase 22 排课合同 fixture evidence，包含复用 v1.10 授课计划形状的 fixture source、确定性 `expected-schedule.json` 和教师可复核的 `expected-schedule.md`。
 
 ## 已有技能
+
+查看[全部技能及支持文件](../skills/README.md)。以下条目说明常用工作流的依赖和交付边界。
+
+- [`jiaoan-lilun`](../skills/jiaoan-lilun/SKILL.md) 从审定 Markdown 编排理论课详案，校验每节 45 分钟和四列表格。可以单独生成 Typst/PDF，也可以复用 `teaching-design-package` 一并交付授课进度计划。
+- [`consumables-list`](../skills/consumables-list/SKILL.md) 读取课程资料和历史申报表，核实人均、分组或班级总量，使用技能内的空白模板生成可编辑 XLSX。
+- [`news-article`](../skills/news-article/SKILL.md) 核验时间、主体、活动阶段和署名，按审阅稿提炼的写法起草、改写或审校校园新闻。默认交付可编辑稿。
+- [`banana-slides-ppt`](../skills/banana-slides-ppt/SKILL.md) 通过 CLI 维护项目和导出结果。沿用既有稿件样式或混编时，先按[改版与混编指南](../skills/banana-slides-ppt/references/deck-workflows.md)提取空白样式、分配页面并逐页复核。
 
 - `evidence-backed-work-summary`：教师工作总结与岗位述职；按附件正文识别并续接已授权任务，核验事实来源，显式调用 `gongwen` 交付正式 PDF，正文变化后重新生成；UWS 仅在相应环境使用。
 - `professional-research-report`：新专业申报调研与设置可行性报告；围绕区域人才需求、供给短板和本校培养条件形成四章论证，详细教学进程归相应培养方案。核验官方与本校证据、继承原 Word 母版，简体中文大字图表的标题和备注放在图外，表格双向居中，正文不放数字引文标记。来源账本单独保存，内容复核、只读 DOCX 格式审计与全页视觉检查分别完成。

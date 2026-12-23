@@ -106,6 +106,7 @@
 | `web-share-card` | 未实机验证 | 离线 SVG 渲染仅需 Python 3 标准库，宿主网页读取与图片交付待验证 |
 | `zhigui-ppt-content-review` | 文档级适配 | 使用宿主文件读取与媒体提取能力，附件覆盖按当前环境核验。 |
 | `zhigui-ppt-generation` | 部分验证 | 终端 Python 3 标准库 PPTX 文字提取及逐人 Markdown 提示词交付已验证，Banana CLI 连接与 PPTX 导出待实机验证。 |
+| `zhigui-speech-cooaching` | 未实机验证 | 根据个人 PPT 与赛规编制指导，PDF 需核对 `gongwen`、Typst 和中文字体。 |
 | `deep-research` | 未实机验证 | 无技能内置脚本，依赖宿主的检索与文件读取能力，尚未执行端到端调研 |
 | `course-handout` | 部分验证 | 依赖 `gongwen` 的已验证渲染链；讲义端到端未单独跑固定 fixture |
 | `professional-research-report` | 部分验证 | 标准库 DOCX 审计可运行；python-docx 可用；完整 DOCX/PDF 生成未端到端验证，Matplotlib 缺失 |
@@ -115,6 +116,13 @@
 | `vocational-theory-exam` | 部分验证 | python-docx 可用；模板生成/渲染未端到端验证 |
 | `vocational-exam-package` | 文档级验证 | 依赖前两项整目录安装；整包生成未端到端验证 |
 | `presto-toolchain-and-upgrade` | 平台受限 | Python 3 可运行；Git 子进程崩溃使 clone/push 不可用 |
+| `jiaoan-lilun` | 未实机验证 | 单独渲染需 Python、Typst 和中文字体；整包另需 Node、`pypdf` 和教学设计包。 |
+| `consumables-list` | 未实机验证 | Python 3 标准库读取技能目录内的空白 XLSX，需核对工作区写权限。 |
+| `news-article` | 未实机验证 | 读取风格参考及业务原件，使用宿主文件编辑能力交付可编辑稿。 |
+| `banana-slides-ppt` | 未实机验证 | 核对 CLI、后端网络、模板上传与导出权限。 |
+| `debate-matrial-research` | 未实机验证 | 核证依赖 `deep-research`，公文 PDF 复用 `gongwen`。 |
+| `debate-manuscript` | 未实机验证 | 原生 Typst 模拟样张需 Python、Typst 和思源黑体。 |
+| `md-typ-pdf-skill-creator` | 未实机验证 | 示例需 Python 和 Typst，可用 `pdfinfo`、`pdftotext` 辅助核验。 |
 
 “文档级验证”只表示入口与依赖已核对、没有可执行脚本；不表示已经完成一次业务产出。
 

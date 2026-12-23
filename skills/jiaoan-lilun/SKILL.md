@@ -27,5 +27,6 @@ metadata:
 | Codex、Claude Code、Gemini CLI、OpenCode | 从已配置的技能根加载完整目录。用工作区授权的终端运行 Python 3.9+，核对 Typst 能发现 STSong 或 Songti SC，再编译和回读。 |
 | OpenClaw、Hermes Agent | 从启用的技能根按名称加载。核对沙箱内的终端、工作区与字体。Hermes 在启用 UWS 的正式任务中按其现行流程登记成品。 |
 | DeepSeek Harness（DSH） | 放在配置的技能根下，按名称加载。运行前验证终端可用的 Python、Typst、中文字体和写入权限。使用当前环境的成品交付流程。 |
+| HarmonyOS（DSHM） | 沿用 DSH 发现方式。先核对终端 Python、Typst、中文字体和授权输出目录，整包另验证 Node.js、pypdf 与发布器。当前未实机验证。 |
 
 生成资料包时，安装同一技能根下的 `teaching-design-package`，或用 `--publisher` 指定其 `scripts/delivery-transaction.js`。此入口另需 Node.js 和 Python 的 `pypdf`。只在授权的独立目录发布，先通过课时、格式和 PDF 检查。公开技能仓仅保留通用模板和工作流。

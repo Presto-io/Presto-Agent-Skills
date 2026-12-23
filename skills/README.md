@@ -12,7 +12,7 @@ Current skills:
 - [zhigui-ppt-content-review](zhigui-ppt-content-review/SKILL.md)：按适用赛制审阅成长、就业赛道的参赛展示内容，接受 PPT、提纲、讲稿及其他可读取材料。
 - [zhigui-ppt-generation](zhigui-ppt-generation/SKILL.md) · 提取职规赛 PPT 原料，打磨逐页内容，匹配 [30 套内置样式](zhigui-ppt-generation/references/styles/index.md) 与专属封面。每位选手独立交付 Markdown 与提示词，Banana CLI 可用时导出 PPTX。
 - [zhigui-speech-cooaching](zhigui-speech-cooaching/SKILL.md) · 结合成长或就业赛道与个人 PPT 指导限时陈述、评委提问或综合面试，以及第三环节回应。复用 gongwen 交付个人 PDF。
-- [banana-slides-ppt](banana-slides-ppt/SKILL.md)：通过官方 `banana-cli` 控制 6800 上的 Banana Slides 服务。
+- [banana-slides-ppt](banana-slides-ppt/SKILL.md)：通过 `banana-cli` 生成、修改和导出幻灯片。改版或混编时，按[原稿改版与混编验收](banana-slides-ppt/references/deck-workflows.md)复用原样式并逐页检查。
 - [web-share-card](web-share-card/SKILL.md)：将网页链接生成可在聊天中分享的预览图片。
 - [presto-toolchain-and-upgrade](presto-toolchain-and-upgrade/SKILL.md)
 - [student-certificate](student-certificate/SKILL.md)
@@ -22,7 +22,7 @@ Current skills:
 - [evidence-backed-work-summary](evidence-backed-work-summary/SKILL.md): 教师总结与岗位述职，核验来源并续接相关附件；正式 PDF 依赖 `gongwen`，保留 UWS 环境适配，不提供后台监控。
 - [professional-research-report](professional-research-report/SKILL.md)：专业申报调研/设置可行性报告，以人才需求、供给问题及本校条件形成四章论证；继承原 Word 格式，保留可追溯取证、图外标题备注和独立来源账本。内容、DOCX 格式与全页视觉分别复核，未纳入自动发布覆盖。
 
-- [party-member-study-notes-cn](party-member-study-notes-cn/SKILL.md): 从学习材料与已确认个人经历起草、审阅党员学习笔记、心得体会和组织生活记录；默认优先依赖 `gongwen` 交付 PDF，不可用时用已有 PDF 工具兜底，并保留 Markdown 源稿，不计入六技能自动发布覆盖。
+- [party-member-study-notes-cn](party-member-study-notes-cn/SKILL.md): 从学习材料与已确认个人经历起草、审阅党员学习笔记、心得体会和组织生活记录；默认优先依赖 `gongwen` 交付 PDF，不可用时用已有 PDF 工具兜底，并保留 Markdown 源稿，不计入四技能自动发布覆盖。
 
 - [vocational-practical-exam](vocational-practical-exam/SKILL.md): 职业技能等级认定实操出题、逐字母版重构、评分表与只读 DOCX 审计。
 - [vocational-theory-exam](vocational-theory-exam/SKILL.md): 职业技能等级认定理论命题、多套等值卷及独立答案评分文件。
@@ -68,6 +68,8 @@ Artifact contract discovery:
 
 | Skill | Markdown intermediate | Artifact contract |
 |-------|-----------------------|-------------------|
+| `jiaoan-lilun` | [教案 Markdown 字段与四列表规则](jiaoan-lilun/references/authoring.md) | [渲染入口](jiaoan-lilun/scripts/render.py)，按需复用 `teaching-design-package` 发布整包 |
+| `consumables-list` | [课程与耗材 JSON 输入约定](consumables-list/SKILL.md#输入约定) | [生成脚本](consumables-list/scripts/render.py)及[空白 XLSX 模板](consumables-list/templates/consumables.xlsx) |
 | `end-of-term-teaching-materials` | `templates/end-of-term-full.md` | `references/data-contract.md`, `references/workflow-and-artifacts.md` |
 | `graduate-resume` | `templates/graduate-resume.md` | `SKILL.md`, `references/schema-and-review-contract.md`, `references/targeted-render-delivery-contract.md`, `references/job-focused-writing.md`, `references/phase-49-verification-contract.md`, `references/repository-publication.md`, `scripts/graduate-resume.sh` |
 | `gongwen` | `templates/gongwen-full.md` | `references/format-and-rendering.md` |

@@ -77,7 +77,7 @@ metadata:
 
 ## Delivery Directory
 
-交付目录、候选生成、no-op 判定、`history` 归档与失败回滚**全部由 `gongwen` 的 render 事务保证**，本技能不自带 publisher。因此遵循 [clean-delivery contract](../docs/clean-delivery-directory-contract.md)，且 managed set 与 `gongwen` 一致：
+交付目录、候选生成、no-op 判定、`history` 归档与失败回滚**全部由 `gongwen` 的 render 事务保证**，本技能不自带 publisher。因此遵循 [clean-delivery contract](../../docs/clean-delivery-directory-contract.md)，且 managed set 与 `gongwen` 一致：
 
 ```text
 documents/YYYYMMDD 事项名称/

@@ -34,29 +34,38 @@
 | OpenCode | 使用当前版本验证过的 native skill path；Claude-compatible 路径只能作为实测 install note，失败时保留显式 script fallback。 | allowlist 覆盖实际 Bash/Python/Node/Typst/PPTX/PDF/browser 依赖及 whole-folder read、authorized root/`.work` write。 | 保持一个 canonical workflow；不得因 runtime fallback 放宽 explicit set、history、rollback 或 cleanup confirmation。 |
 | OpenClaw | 仅声明 installation-time verified：逐项验证 exact skill root、frontmatter parser、whole-folder/support/script discovery；任一项不确定时只使用显式 public script fallback，不声明自动发现。 | 安装时审阅第三方脚本并验证 allowlist、sandbox sync、实际外部依赖、input/support read、delivery root/`.work` 与 verify workdir write。 | 安装测试必须证明 candidate/no-op/history/rollback、unknown/symlink fail closed；不得推测跨版本路径或多文件原子能力。 |
 | Hermes Agent | 仅声明 installation-time verified：核对 exact local/global path、project/global behavior、whole-folder/support/script discovery；自动发现不确定时显式调用 public script。 | 安装时验证 tool execute/read/write、实际依赖、support/input read、authorized delivery root/`.work` 与 verify workdir allowlist。 | 保留 canonical cleanup confirmation 与显式 fallback；不得声明未实测自动 discovery、wrapper 或硬原子支持。 |
-| DeepSeek Harness（DSH） | `.dsh/skills`、`.agents/skills` 或 `customSkillDirs` 的直属完整 bundle；按精确名称用 `skill` 加载，资源相对返回的技能根读取；失败时显式读 canonical 文件/调用公开脚本。 | 安装时核验 provider/tool 插件、实际命令/包/字体、输入与支持读取、授权交付根/owned `.work`/独立核查目录写权限及 sandbox；不修改 profile 或读取凭据。 | 适配说明与复制助手已提供，源码核对及复制验证不等于 DSH 实机验收，不扩大六技能自动发布覆盖。 |
+| DeepSeek Harness（DSH） | `.dsh/skills`、`.agents/skills` 或 `customSkillDirs` 的直属完整 bundle；按精确名称用 `skill` 加载，资源相对返回的技能根读取；失败时显式读 canonical 文件/调用公开脚本。 | 安装时核验 provider/tool 插件、实际命令/包/字体、输入与支持读取、授权交付根/owned `.work`/独立核查目录写权限及 sandbox；不修改 profile 或读取凭据。 | 适配说明与复制助手已提供，源码核对及复制验证不等于 DSH 实机验收，不扩大四技能自动发布覆盖。 |
 | HarmonyOS PC（DSHM） | 复用 DSH 的 `.dsh/skills`、`.agents/skills` 或 `customSkillDirs` 直属 bundle；whole-folder 安装后按精确名称加载，失败时显式读 canonical 文件或调用公开脚本。 | 本机 Bash、toolchain Python 3.12、Node、Typst 0.15.1、`soffice`/`pdftoppm` shim 与中文系统字体可用；`fitz`、NumPy、Matplotlib、`qpdf`、`jq` 缺失，Git 子进程会 `SIGABRT`。工作区按路径读写，回退沙箱时用 `publish`；不修改 DSH profile，不自动安装依赖。 | 保留 canonical clean-delivery；交付根写用户可见工作区或 sandbox 后 publish；自动检查不等于 PowerPoint/WPS/Word 人工验收。详见 [HarmonyOS 适配](harmonyos-adaptation.md)。 |
 
 ## Covered Skill Dependencies
 
 `zhigui-ppt-generation` 显式依赖 `banana-slides-ppt`。安装职规赛 PPT 生成技能时，须同时安装完整的 Banana Slides 技能目录；依赖缺失时只能交付 Markdown 和提示词，不能宣称已完成 PPTX 生成或导出。
 
-当前矩阵只为以下六个写文件技能声明 clean-delivery coverage。所有技能必须整体安装；public script 的精确命令以 owning `SKILL.md` 为准。
+当前矩阵只为以下四个写文件技能声明 clean-delivery coverage。所有技能必须整体安装；public script 的精确命令以 owning `SKILL.md` 为准。
 
 | Skill | External command/package boundary | Current and evidence boundary |
 |-------|-----------------------------------|-------------------------------|
 | `end-of-term-teaching-materials` | Bash、Python、Typst；XLSX 由 skill-local Python writer 生成。 | 固定 Markdown/Typst/PDF/XLSX current；model、manifest、score evidence 仅在 owned work/evidence。 |
 | `gongwen` | Bash、Python 3 skill-local 安全发布 helper、Typst。 | Markdown/Typst/PDF 同 stem current；expected diff、logs 和 failure candidate 不发布。 |
-| [`debate-matrial-research`](../skills/debate-matrial-research/SKILL.md) | `deep-research` 用于检索核证，公文 PDF 复用 `gongwen`。 | 各运行环境按需核验依赖发现、检索、渲染及交付目录权限。 |
-| `school-pptx` | Python、python-pptx、Pillow、lxml；预览需LibreOffice及PyMuPDF或Poppler。 | 原生可编辑PPTX及所需预览、源文件；结构、模板资产、渲染与PowerPoint/WPS实机检查分别报告。 |
 | `teaching-design-package` | Bash、Node、Typst，以及 `pdfunite`、`qpdf` 或 Python PyMuPDF merge fallback。 | model-derived dynamic `1+1+N` current；model/status/module/merge/staging 只在 owned `.work` 或 caller diagnostic workdir。 |
 | `tiaokedan` | Bash、Python；PDF 请求另需 Typst。 | Markdown+Typst 或 optional PDF exact set；diff/log/status/failure evidence 不发布。 |
 
-六者都遵守 [clean-delivery contract](clean-delivery-directory-contract.md)：完整 candidate 和最小 gate 先于 current mutation，path-set+bytes identical 是 no-op，changed 使用 `history/<max+1>/` 整包归档，handled failure/`INT`/`TERM` 回滚。`sources/` 不由普通发布修改，只有显式 managed 且持续引用的 assets 随版归档；unknown、legacy、partial、ambiguous 或 symlink 状态必须先走 [audit → confirm → execute](agent-output-cleanup-prompt.md)。不承诺 `SIGKILL`、断电或多文件跨路径原子，也不自动删除 history。
+四个工作流都遵守 [clean-delivery contract](clean-delivery-directory-contract.md)：完整 candidate 和最小 gate 先于 current mutation，path-set+bytes identical 是 no-op，changed 使用 `history/<max+1>/` 整包归档，handled failure/`INT`/`TERM` 回滚。`sources/` 不由普通发布修改，只有显式 managed 且持续引用的 assets 随版归档；unknown、legacy、partial、ambiguous 或 symlink 状态必须先走 [audit → confirm → execute](agent-output-cleanup-prompt.md)。不承诺 `SIGKILL`、断电或多文件跨路径原子，也不自动删除 history。
 
 `graduate-resume` 当前版本为 `0.6.2`。用户未另行指定时，简历包目标是 44 款不同版式合订为一个 PDF；离线 `render` / `batch` 是生成基础三主题的子步骤，不是 44 款合集本身。逐款校验不合格或不足 44 时必须如实报告，不能将三份独立文件或 ZIP 冒充完整简历包。技能还包含实际 Typst 排版测量、逐栏铺满检查、双栏主题、本地字体图标及岗位词组强调。功能实现和定向回归不等于完整发布验收：Phase 49 的发布前提、六 runtime 安装、人工 UAT 等证据尚未齐备，因此仍不纳入已验收的 clean-delivery coverage 集合，也不宣称六 runtime 均已实测通过。
 
 ## Runtime Notes
+
+### 新增技能与按需依赖
+
+| 技能 | 运行条件与验证状态 |
+| --- | --- |
+| [`jiaoan-lilun`](../skills/jiaoan-lilun/SKILL.md) | Typst/PDF 需要 Python 3.9+、Typst 和可用的 STSong/Songti SC 字体。整包入口另需 Node.js、Python `pypdf` 和 `teaching-design-package` 的发布器。已在 6800 Hermes 用虚构双课时源稿生成五件套。 |
+| [`consumables-list`](../skills/consumables-list/SKILL.md) | Python 3.9+ 标准库及随技能安装的空白 XLSX 模板。已用虚构输入回读三张工作表、版式、数量类型及禁止覆盖已有文件的行为。 |
+| [`news-article`](../skills/news-article/SKILL.md) | 保留审阅风格参考文件。撰稿使用宿主的资料读取和编辑能力，技能本身无需脚本或发布权限。 |
+| [`banana-slides-ppt`](../skills/banana-slides-ppt/SKILL.md) | 核对 `banana-cli`、后端连接及素材上传权限。混编另需可用的逐页预览和编辑工具，按[混编指南](../skills/banana-slides-ppt/references/deck-workflows.md)验收。 |
+| [`debate-matrial-research`](../skills/debate-matrial-research/SKILL.md) | 检索核证复用 `deep-research`，公文 PDF 复用 `gongwen`。安装时核对依赖发现、检索、渲染及目录权限。 |
+| [`school-pptx`](../skills/school-pptx/SKILL.md) | Python、python-pptx、Pillow 和 lxml。预览需 LibreOffice 及 PyMuPDF 或 Poppler。分别核对文件结构、模板资产、渲染及 PowerPoint/WPS 实机结果。 |
 
 ### 辩论赛上场手册
 
@@ -186,7 +195,7 @@ References:
 
 ### 专业调研报告
 
-`professional-research-report` 是可跨 runtime 的取证、原稿格式继承与交付工作流，附标准库只读 DOCX 审计；编辑、制图、PDF 渲染使用宿主已有能力。现有报告的人类验收不等于技能所有模板与 runtime 均通过实机验收。该技能不扩展既有六技能自动 clean-delivery 覆盖。
+`professional-research-report` 是可跨 runtime 的取证、原稿格式继承与交付工作流，附标准库只读 DOCX 审计；编辑、制图、PDF 渲染使用宿主已有能力。现有报告的人类验收不等于技能所有模板与 runtime 均通过实机验收。该技能不扩展既有四技能自动 clean-delivery 覆盖。
 
 ## 技能同步升级
 

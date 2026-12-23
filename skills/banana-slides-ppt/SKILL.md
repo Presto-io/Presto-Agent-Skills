@@ -93,7 +93,7 @@ write outputs to the authorized task directory.
 - 生成、图片、翻新和导出可能消耗配额，只有用户明确要求时执行
 - URL、输出路径和文件参数使用绝对路径或明确的已授权地址，拒绝把不明路径当作交付目录
 
-## Runtime adapter notes
+## Runtime Adapter Notes
 
 | Runtime | Entry point | Verification |
 | --- | --- | --- |
@@ -107,6 +107,7 @@ write outputs to the authorized task directory.
 
 自动发现、wrapper 挂载、访问码配置和后端连通性都必须在目标 runtime 安装期实测，不能仅凭本文件推断。
 
+HarmonyOS（DSHM）沿用 DSH 发现方式。先核对沙箱能调用 CLI 或受支持的服务入口、访问后端、读取授权素材并写入导出位置。当前未实机验证。
 
 ## 沿用原稿样式与混编
 
