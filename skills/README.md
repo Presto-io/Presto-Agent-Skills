@@ -4,6 +4,8 @@ Canonical skills live here.
 
 Current skills:
 
+- [consumables-list](consumables-list/SKILL.md)：核对课程耗材及用量口径，按六列模板生成可编辑 XLSX。
+- [news-article](news-article/SKILL.md)：核验活动事实，按审阅稿提炼的写法起草、改写或审校校园新闻。
 - [md-typ-pdf-skill-creator](md-typ-pdf-skill-creator/SKILL.md)：创建或改造垂直 Markdown → Typst → PDF 技能，附四阶段验收模板和独立开馆检查单示例。
 
 - [zhigui-ppt-content-review](zhigui-ppt-content-review/SKILL.md)：按适用赛制审阅成长、就业赛道的参赛展示内容，接受 PPT、提纲、讲稿及其他可读取材料。
